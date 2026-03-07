@@ -114,7 +114,7 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
     <Sheet open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
       <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-3xl px-6 pb-8 pt-6">
         {/* Scrollable area: header + options */}
-        <div className="relative min-h-0 flex-1">
+        <div className="relative min-h-0">
           <div
             ref={scrollRef}
             className="overflow-y-auto overscroll-contain max-h-[calc(85dvh-180px)]"

@@ -257,16 +257,20 @@ export function SessionHeader({
               }}
             />
 
-            <div className="mx-6 my-1">
-              <Separator />
-            </div>
+            {!isCreator && (
+  <>
+    <div className="mx-6 my-1">
+      <Separator />
+    </div>
 
-            <ActionMenuItem
-              icon={<LogOut className="size-[18px]" />}
-              label="주문방 나가기"
-              danger
-              onClick={handleLeave}
-            />
+    <ActionMenuItem
+      icon={<LogOut className="size-[18px]" />}
+      label="주문방 나가기"
+      danger
+      onClick={handleLeave}
+    />
+  </>
+)}
 
             {isCreator && (
               <>
