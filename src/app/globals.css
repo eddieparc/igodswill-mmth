@@ -128,21 +128,22 @@
   html {
     @apply font-sans;
   }
+}
 
-  /* Pointer cursor on all interactive elements */
-  button,
-  [role="button"],
-  [role="tab"],
-  [role="option"],
-  [role="menuitem"],
-  a[href],
-  select,
-  summary,
-  label[for],
-  input[type="checkbox"],
-  input[type="radio"] {
-    cursor: pointer;
-  }
+/* Pointer cursor on all interactive elements
+   Outside @layer so it won't be stripped by Tailwind v4 compiler */
+button,
+[role="button"],
+[role="tab"],
+[role="option"],
+[role="menuitem"],
+a[href],
+select,
+summary,
+label[for],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
 }
 
 /* Hide scrollbar for category tabs */
