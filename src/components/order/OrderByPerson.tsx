@@ -239,7 +239,7 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                   </div>
                   <div className="flex items-center gap-2">
                     {p.isPass ? (
-                      <span className="text-sm text-zinc-400">안 마실래요 🙅</span>
+                      <span className="text-sm text-zinc-400">안 먹을래요 🙅</span>
                     ) : (
                       <span className="text-sm text-zinc-400">메뉴 골라보는 중 🤔</span>
                     )}
@@ -250,7 +250,7 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                         className={`h-7 rounded-full px-3 text-xs font-semibold ${p.isPass ? "text-primary" : "text-zinc-400"}`}
                         onClick={() => onTogglePass(!p.isPass)}
                       >
-                        {p.isPass ? "취소" : "안 마실래요"}
+                        {p.isPass ? "취소" : "안 먹을래요"}
                       </Button>
                     )}
                     {isCreator && !isMe && (
