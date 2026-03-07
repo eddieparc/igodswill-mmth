@@ -28,7 +28,9 @@ export async function GET(
     }),
   ]);
 
-  return NextResponse.json({ ...session, orders: sessionOrders, participants: sessionParticipants });
+  // creatorToken은 클라이언트에 노출하지 않음 (GET 응답에서 제외)
+  const { creatorToken: _, ...sessionData } = session;
+  return NextResponse.json({ ...sessionData, orders: sessionOrders, participants: sessionParticipants });
 }
 
 export async function PATCH(
@@ -65,19 +67,31 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const { searchParams } = new URL(request.url);
+  const creatorToken = searchParams.get("creatorToken");
 
-  const [deleted] = await db
-    .delete(sessions)
-    .where(eq(sessions.id, id))
-    .returning();
+  // 세션 조회
+  const session = await db.query.sessions.findFirst({
+    where: eq(sessions.id, id),
+  });
 
-  if (!deleted) {
+  if (!session) {
     return NextResponse.json({ error: "세션을 찾을 수 없습니다" }, { status: 404 });
   }
+
+  // creatorToken이 존재하는 세션은 토큰 검증 필수
+  if (session.creatorToken && session.creatorToken !== creatorToken) {
+    return NextResponse.json(
+      { error: "세션 생성자만 삭제할 수 있습니다" },
+      { status: 403 }
+    );
+  }
+
+  await db.delete(sessions).where(eq(sessions.id, id));
 
   return NextResponse.json({ success: true });
 }
