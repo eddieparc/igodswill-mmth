@@ -85,7 +85,7 @@ export default function Home() {
                 <DialogHeader>
                   <DialogTitle>어쩌다 이런 서비스를 만들었냐면요..</DialogTitle>
                   <DialogDescription>
-                    음료 14잔을 취합하다가 실수로 추운 날 친구의 핫 음료 한 잔을 아이스로 바꿔서 취합해버린 충격실화 사건 발생..
+                    다량의 음료를 취합하다가 실수로 추운 날 친구의 핫 음료 한 잔을 아이스로 바꿔서 취합해버린 충격실화 사건 발생..
                     <br /><br />
                     미안한 일이 더 이상 있으면 안되니까 서비스를 만들어버렸습니다
                     <br /><br />
