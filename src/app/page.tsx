@@ -83,13 +83,11 @@ export default function Home() {
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>⚠️ 주의사항</DialogTitle>
+                  <DialogTitle>이 서비스는 왜 만들었나요?</DialogTitle>
                   <DialogDescription>
-                    주문 누락, 옵션 선택 실수하지 마세요
-                    <br />
-                    <span className="mt-2 block text-xs text-zinc-400">
-                      (개발자도 알고 싶지 않았습니다)
-                    </span>
+                    음료 14잔을 취합하다가 실수로 아주 추운 날 핫 음료를 아이스로 바꿔서 취합해버린 사건이 있었습니다.
+                    <br /><br />
+                    그 뒤로 다시는 이런 실수가 없도록 만든 서비스입니다. ☕
                   </DialogDescription>
                 </DialogHeader>
               </DialogContent>
