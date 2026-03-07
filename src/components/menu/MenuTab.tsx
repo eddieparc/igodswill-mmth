@@ -8,6 +8,7 @@ import { MenuCard } from "./MenuCard";
 import { OptionSheet } from "./OptionSheet";
 import { MenuSearch } from "./MenuSearch";
 import { CategoryTabs } from "./CategoryTabs";
+import { RandomMenuPicker } from "./RandomMenuPicker";
 
 interface MenuTabProps {
   onAddOrder: (order: CreateOrderRequest) => Promise<unknown>;
@@ -53,7 +54,13 @@ export function MenuTab({ onAddOrder, myName, isClosed, cafeId }: MenuTabProps) 
       <p className="flex items-center gap-1.5 px-1 text-xs text-zinc-400">
         <Info className="size-3.5 shrink-0" />
         <span>메뉴와 가격은 참고용이며 실제와 다를 수 있습니다</span>
+        <a href="https://open.kakao.com/o/sU2iTeki" target="_blank" rel="noopener noreferrer" className="ml-auto shrink-0 text-zinc-400 underline underline-offset-2 hover:text-zinc-600">문의 · 오류 등 제보</a>
       </p>
+
+      <RandomMenuPicker
+        allItems={menuData.flatMap((c) => c.items)}
+        onSelect={(item) => { setSelectedItem(item); setIsSheetOpen(true); }}
+      />
 
       <MenuSearch value={searchQuery} onChange={setSearchQuery} />
 
