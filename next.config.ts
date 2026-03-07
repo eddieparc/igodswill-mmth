@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
         hostname: "file.happyorder.co.kr",
         pathname: "/image/prod/**",
       },
+      {
+        protocol: "https",
+        hostname: "mmthcoffee.coconutatelier.com",
+        pathname: "/images/**",
+      },
     ],
   },
 };
