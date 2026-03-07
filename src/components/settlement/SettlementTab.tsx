@@ -111,15 +111,15 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
       <Separator />
 
       {/* 자부담 요약 */}
-      <div className="rounded-xl bg-amber-100 p-4">
-        <div className="flex justify-between font-bold">
-          <span>자부담 총액</span>
-          <span>{settlement.selfPayTotal.toLocaleString()}원</span>
+      <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 to-amber-50 p-5 shadow-sm">
+        <div className="flex justify-between text-lg font-bold">
+          <span>💰 자부담 총액</span>
+          <span className="text-amber-800">{settlement.selfPayTotal.toLocaleString()}원</span>
         </div>
         {session.splitMode === "equal" && (
-          <div className="mt-1 flex justify-between text-sm">
+          <div className="mt-2 flex justify-between rounded-lg bg-white/60 px-3 py-2 text-sm font-semibold">
             <span>1인당</span>
-            <span>{settlement.perPersonSelfPay.toLocaleString()}원</span>
+            <span className="text-amber-700">{settlement.perPersonSelfPay.toLocaleString()}원</span>
           </div>
         )}
       </div>
