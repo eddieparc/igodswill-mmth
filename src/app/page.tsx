@@ -1,65 +1,105 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/components/ui/toast";
 
 export default function Home() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [creatorName, setCreatorName] = useState("");
+  const [title, setTitle] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
+
+  const today = new Date().toLocaleDateString("ko-KR", {
+    month: "long",
+    day: "numeric",
+  });
+  const defaultTitle = `매머드커피 주문 ${today}`;
+
+  const handleCreate = async () => {
+    if (!creatorName.trim()) return;
+    setIsCreating(true);
+
+    try {
+      const res = await fetch("/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          creatorName: creatorName.trim(),
+          title: title.trim() || defaultTitle,
+        }),
+      });
+
+      if (!res.ok) throw new Error("세션 생성 실패");
+      const session = await res.json();
+      // 세션 생성자 이름을 localStorage에 저장 (JoinModal 재입력 방지)
+      localStorage.setItem(`mmth-name-${session.id}`, creatorName.trim());
+      router.push(`/${session.id}`);
+    } catch {
+      toast("세션 생성에 실패했습니다. 다시 시도해주세요.", "error");
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex min-h-dvh items-center justify-center bg-amber-50 p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader className="text-center">
+          <div className="mx-auto mb-2 text-5xl">🦣</div>
+          <CardTitle className="text-2xl font-bold">매머드 같이주문</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            매머드커피 효령로점 · 교회 단체주문
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        </CardHeader>
+        <CardContent>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleCreate();
+            }}
+            className="flex flex-col gap-4"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div>
+              <label htmlFor="name" className="mb-1.5 block text-sm font-medium">
+                내 이름
+              </label>
+              <Input
+                id="name"
+                placeholder="이름을 입력하세요"
+                value={creatorName}
+                onChange={(e) => setCreatorName(e.target.value)}
+                required
+                autoFocus
+              />
+            </div>
+            <div>
+              <label htmlFor="title" className="mb-1.5 block text-sm font-medium">
+                주문방 제목{" "}
+                <span className="text-muted-foreground">(선택)</span>
+              </label>
+              <Input
+                id="title"
+                placeholder={defaultTitle}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+            <Button
+              type="submit"
+              size="lg"
+              className="mt-2 w-full"
+              disabled={!creatorName.trim() || isCreating}
+            >
+              {isCreating ? "생성 중..." : "새 주문방 만들기"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
