@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
-import { Info } from "lucide-react";
+import { Info, Clock, ChevronRight, X } from "lucide-react";
 import {
   Dialog,
   DialogTrigger,
@@ -16,8 +16,46 @@ import {
 } from "@/components/ui/dialog";
 import { getAllCafes } from "@/lib/cafes/registry";
 import type { CafeProvider } from "@/lib/cafes/types";
+import {
+  getUserToken,
+  setMyName,
+  setCreatorToken,
+  getRecentSessions,
+  addRecentSession,
+  removeRecentSession,
+  type RecentSession,
+} from "@/lib/storage";
 
 const cafes = getAllCafes();
+
+const BIBLE_NAMES = [
+  "모세", "다윗", "아브라함", "요셉", "야곱",
+  "사라", "루듬", "에스더", "노아", "삼손",
+  "솔로몬", "엘리야", "이삭", "라헬", "마리아",
+  "베드로", "요나", "기드온", "사무엘", "다니엘",
+  "엘리사벗", "마르다", "요슈아", "나오미", "한나",
+];
+
+function getRandomName(): string {
+  const name = BIBLE_NAMES[Math.floor(Math.random() * BIBLE_NAMES.length)];
+  const num = Math.floor(Math.random() * 900) + 100;
+  return `${name}${num}`;
+}
+
+function formatRelativeTime(isoString: string): string {
+  const diff = Date.now() - new Date(isoString).getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return "방금 전";
+  if (minutes < 60) return `${minutes}분 전`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}시간 전`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}일 전`;
+  return new Date(isoString).toLocaleDateString("ko-KR", {
+    month: "short",
+    day: "numeric",
+  });
+}
 
 export default function Home() {
   const router = useRouter();
@@ -28,6 +66,21 @@ export default function Home() {
   const [creatorName, setCreatorName] = useState("");
   const [title, setTitle] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
+  const [totalCount, setTotalCount] = useState<number | null>(null);
+
+  const regenerateTitle = useCallback(() => {
+    setTitle(getRandomName());
+  }, []);
+
+  useEffect(() => {
+    setTitle(getRandomName());
+    setRecentSessions(getRecentSessions());
+    fetch("/api/sessions")
+      .then((res) => res.json())
+      .then((data) => setTotalCount(data.count))
+      .catch(() => {});
+  }, []);
 
   const today = new Date().toLocaleDateString("ko-KR", {
     month: "long",
@@ -42,6 +95,7 @@ export default function Home() {
     setIsCreating(true);
 
     try {
+      const userToken = getUserToken();
       const res = await fetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -49,18 +103,39 @@ export default function Home() {
           creatorName: creatorName.trim(),
           title: title.trim() || defaultTitle,
           cafeId: selectedCafe.id,
+          userToken,
         }),
       });
 
       if (!res.ok) throw new Error("세션 생성 실패");
       const session = await res.json();
-      localStorage.setItem(`mmth-name-${session.id}`, creatorName.trim());
+
+      // localStorage에 저장: 이름, 생성자 토큰, 최근 세션
+      setMyName(session.id, creatorName.trim());
+      if (session.creatorToken) {
+        setCreatorToken(session.id, session.creatorToken);
+      }
+      addRecentSession({
+        id: session.id,
+        title: session.title,
+        cafeId: session.cafeId,
+        myName: creatorName.trim(),
+        isCreator: true,
+      });
+
       router.push(`/${session.id}`);
     } catch {
       toast("세션 생성에 실패했습니다. 다시 시도해주세요.", "error");
     } finally {
       setIsCreating(false);
     }
+  };
+
+  const handleRemoveRecent = (e: React.MouseEvent, sessionId: string) => {
+    e.stopPropagation();
+    e.preventDefault();
+    removeRecentSession(sessionId);
+    setRecentSessions((prev) => prev.filter((s) => s.id !== sessionId));
   };
 
   return (
@@ -97,6 +172,11 @@ export default function Home() {
               </DialogContent>
             </Dialog>
           </div>
+          {totalCount !== null && (
+            <p className="mt-2.5 text-xs tabular-nums text-zinc-300">
+              지금까지 <span className="font-semibold text-zinc-400">{totalCount.toLocaleString()}</span>번의 주문방이 열렸어요
+            </p>
+          )}
         </div>
 
         {/* 카페 선택 */}
@@ -134,9 +214,26 @@ export default function Home() {
                 onClick={() => setSelectedCafe(null)}
                 className="mb-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-500 shadow-sm ring-1 ring-zinc-100 transition-all hover:bg-zinc-50 hover:text-zinc-700 active:scale-[0.97]"
               >
-                ‹ {selectedCafe.emoji} {selectedCafe.displayName} 변경
+                ‹ 다른 곳으로 변경하기
               </button>
             )}
+
+            <div className="mb-4 mt-1 flex items-center gap-2">
+              <input
+                type="text"
+                placeholder={defaultTitle}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="flex-1 border-b-2 border-dashed border-zinc-200 bg-transparent pb-2 text-center text-[15px] font-semibold text-zinc-700 outline-none placeholder:text-zinc-300 focus:border-primary/40 transition-colors"
+              />
+              <button
+                type="button"
+                onClick={regenerateTitle}
+                className="shrink-0 rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 active:scale-95"
+              >
+                🎲
+              </button>
+            </div>
 
             <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100">
               <form
@@ -160,19 +257,6 @@ export default function Home() {
                     className="h-14 rounded-2xl border-zinc-200 bg-zinc-50/50 px-4 text-base transition-colors focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="title" className="text-sm font-semibold text-zinc-700 ml-1">
-                    주문방 제목{" "}
-                    <span className="font-normal text-zinc-400">(선택)</span>
-                  </label>
-                  <Input
-                    id="title"
-                    placeholder={defaultTitle}
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="h-14 rounded-2xl border-zinc-200 bg-zinc-50/50 px-4 text-base transition-colors focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
-                  />
-                </div>
                 <Button
                   type="submit"
                   size="lg"
@@ -182,6 +266,51 @@ export default function Home() {
                   {isCreating ? "방 만드는 중..." : "새 주문방 만들기"}
                 </Button>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* 최근 참여한 주문방 */}
+        {recentSessions.length > 0 && (
+          <div className="mt-8 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200">
+            <div className="mb-3 ml-1 flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-zinc-400" />
+              <p className="text-sm font-semibold text-zinc-500">
+                최근 주문방
+              </p>
+            </div>
+            <div className="grid gap-1.5">
+              {recentSessions.map((rs) => (
+                <button
+                  key={rs.id}
+                  onClick={() => router.push(`/${rs.id}`)}
+                  className="group flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-[0_1px_4px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100/80 transition-all hover:bg-zinc-50 hover:shadow-sm active:scale-[0.99]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-zinc-800">
+                      {rs.title}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-400">
+                      <span>{rs.myName}</span>
+                      {rs.isCreator && (
+                        <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                          주문장
+                        </span>
+                      )}
+                      <span>·</span>
+                      <span>{formatRelativeTime(rs.visitedAt)}</span>
+                    </p>
+                  </div>
+                  <button
+                    onClick={(e) => handleRemoveRecent(e, rs.id)}
+                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-zinc-300 opacity-0 transition-all hover:bg-zinc-100 hover:text-zinc-500 group-hover:opacity-100"
+                    aria-label="삭제"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                  <ChevronRight className="h-4 w-4 flex-shrink-0 text-zinc-300" />
+                </button>
+              ))}
             </div>
           </div>
         )}
