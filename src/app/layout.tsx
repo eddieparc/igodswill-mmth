@@ -3,8 +3,18 @@ import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "같이주문",
-  description: "교회 단체주문 서비스",
+  title: {
+    default: "오더오더",
+    template: "%s | 오더오더",
+  },
+  description: "같이 주문하자! 링크 하나로 단체 주문을 쉽고 빠르게.",
+  openGraph: {
+    type: "website",
+    siteName: "오더오더",
+    title: "오더오더",
+    description: "같이 주문하자! 링크 하나로 단체 주문을 쉽고 빠르게.",
+    locale: "ko_KR",
+  },
 };
 
 export const viewport: Viewport = {

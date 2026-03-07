@@ -62,7 +62,7 @@ export default function Home() {
             {selectedCafe ? selectedCafe.emoji : "☕"}
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900">
-            같이주문
+            오더오더
           </h1>
         </div>
 
@@ -153,9 +153,17 @@ export default function Home() {
           </div>
         )}
 
-        <p className="mt-8 text-center text-xs text-zinc-400">
-          만든사람: LIKE 박지건
-        </p>
+        <div className="mt-8 flex flex-col items-center gap-1.5">
+          <p className="text-xs text-zinc-400">만든사람: LIKE 박지건</p>
+          <a
+            href="https://open.kakao.com/o/sU2iTeki"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-zinc-400 underline underline-offset-2 transition-colors hover:text-zinc-600"
+          >
+            문의 · 버그 제보 · 개선 요청
+          </a>
+        </div>
       </div>
     </div>
   );
