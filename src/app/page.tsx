@@ -379,7 +379,7 @@ export default function Home() {
             href="https://open.kakao.com/o/sU2iTeki"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-zinc-400 underline underline-offset-2 transition-colors hover:text-zinc-600"
+            className="text-center text-xs text-zinc-400 underline underline-offset-2 transition-colors hover:text-zinc-600"
           >
             문의 · 버그 제보 · 개선 요청
           </a>

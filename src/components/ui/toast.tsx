@@ -106,7 +106,7 @@ function ToastItem({ toast }: { toast: Toast }) {
 
   return (
     <div
-      className={`rounded-full px-4 py-2 text-sm font-medium text-white shadow-lg transition-all duration-300 ${bgClass} ${
+      className={`rounded-full px-4 py-2 text-sm font-bold text-white shadow-lg transition-all duration-300 ${bgClass} ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"
       }`}
     >

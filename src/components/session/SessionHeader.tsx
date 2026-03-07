@@ -133,7 +133,7 @@ export function SessionHeader({
           >
             <ChevronLeft className="size-5 text-zinc-400" />
             <span className="text-[13px] font-bold tracking-tight text-zinc-400">
-              {cafe?.displayName ?? "카페"}에서 함께 주문
+              오더오더 메인으로
             </span>
           </button>
           <div className="flex items-center gap-0.5">
