@@ -17,9 +17,6 @@ export function MenuCard({ item, onClick }: MenuCardProps) {
       ? `${minPrice.toLocaleString()}원`
       : `${minPrice.toLocaleString()} ~ ${maxPrice.toLocaleString()}원`;
 
-  const tempTags: string[] = [];
-  if (item.hasHot) tempTags.push("HOT");
-  if (item.hasIce) tempTags.push("ICE");
 
   return (
     <button
@@ -41,10 +38,11 @@ export function MenuCard({ item, onClick }: MenuCardProps) {
         <p className="font-semibold text-zinc-900">{item.name}</p>
         <div className="mt-1.5 flex items-center gap-2">
           <span className="text-sm font-bold text-primary">{priceText}</span>
-          {!item.isFood && tempTags.length > 0 && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-primary">
-              {tempTags.join("/")}
-            </span>
+          {!item.isFood && item.hasHot && (
+            <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-red-400">HOT</span>
+          )}
+          {!item.isFood && item.hasIce && (
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-blue-500">ICE</span>
           )}
         </div>
       </div>
