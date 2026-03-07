@@ -22,6 +22,7 @@ export function MenuTab({ onAddOrder, myName, isClosed, cafeId }: MenuTabProps) 
 
   const [selectedCategory, setSelectedCategory] = useState(menuData[0]?.id ?? "");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const currentCategory = menuData.find((c) => c.id === selectedCategory);
@@ -66,7 +67,7 @@ export function MenuTab({ onAddOrder, myName, isClosed, cafeId }: MenuTabProps) 
           <MenuCard
             key={item.id}
             item={item}
-            onClick={() => setSelectedItem(item)}
+            onClick={() => { setSelectedItem(item); setIsSheetOpen(true); }}
           />
         ))}
       </div>
@@ -79,13 +80,15 @@ export function MenuTab({ onAddOrder, myName, isClosed, cafeId }: MenuTabProps) 
 
       {selectedItem && (
         <OptionSheet
+          key={selectedItem.id}
           item={selectedItem}
           myName={myName}
           addonOptions={addonOptions}
-          onClose={() => setSelectedItem(null)}
+          open={isSheetOpen}
+          onClose={() => setIsSheetOpen(false)}
           onAdd={async (order) => {
             await onAddOrder(order);
-            setSelectedItem(null);
+            setIsSheetOpen(false);
           }}
         />
       )}

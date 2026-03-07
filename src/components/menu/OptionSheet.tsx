@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import type { MenuItem, CreateOrderRequest, OrderOption } from "@/types";
+import type { MenuItem, CreateOrderRequest, OrderOption, OrderItem } from "@/types";
 import type { AddonOptions } from "@/lib/cafes/types";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -16,19 +16,27 @@ interface OptionSheetProps {
   item: MenuItem;
   myName: string;
   addonOptions: AddonOptions;
+  open: boolean;
   onClose: () => void;
   onAdd: (order: CreateOrderRequest) => Promise<void>;
+  editOrder?: OrderItem;
+  onEdit?: (orderId: number, updates: Record<string, unknown>) => Promise<void>;
 }
 
-export function OptionSheet({ item, myName, addonOptions, onClose, onAdd }: OptionSheetProps) {
+export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, editOrder, onEdit }: OptionSheetProps) {
+  const isEditMode = !!editOrder;
   const sizes = Object.keys(item.prices) as ("S" | "M" | "L")[];
   const defaultSize = sizes.includes("M") ? "M" : sizes[0];
 
   const [temperature, setTemperature] = useState<string>(
-    item.hasHot && item.hasIce ? "ICE" : item.hasIce ? "ICE" : "HOT"
+    editOrder?.temperature ?? (item.hasHot && item.hasIce ? "ICE" : item.hasIce ? "ICE" : "HOT")
   );
-  const [size, setSize] = useState<string>(defaultSize);
-  const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
+  const [size, setSize] = useState<string>(
+    editOrder?.size ?? defaultSize
+  );
+  const [selectedAddons, setSelectedAddons] = useState<Set<string>>(
+    new Set(editOrder?.options?.map((o) => o.type) ?? [])
+  );
   const [isAdding, setIsAdding] = useState(false);
 
   const toggleAddon = (key: string) => {
@@ -49,133 +57,145 @@ export function OptionSheet({ item, myName, addonOptions, onClose, onAdd }: Opti
     return basePrice + addonPrice;
   }, [item.prices, size, selectedAddons]);
 
-  const handleAdd = async () => {
+  const handleSubmit = async () => {
     setIsAdding(true);
     const options: OrderOption[] = Array.from(selectedAddons).map((key) => {
       const opt = addonOptions[key];
       return { type: key, label: opt.label, price: opt.price };
     });
 
-    await onAdd({
-      personName: myName,
-      menuItemId: item.id,
-      menuName: item.name,
-      temperature: item.isFood ? undefined : temperature,
-      size: item.isFood ? undefined : size,
-      options,
-      quantity: 1,
-      unitPrice,
-    });
+    if (isEditMode && onEdit) {
+      await onEdit(editOrder.id, {
+        temperature: item.isFood ? undefined : temperature,
+        size: item.isFood ? undefined : size,
+        options,
+        unitPrice,
+      });
+    } else {
+      await onAdd({
+        personName: myName,
+        menuItemId: item.id,
+        menuName: item.name,
+        temperature: item.isFood ? undefined : temperature,
+        size: item.isFood ? undefined : size,
+        options,
+        quantity: 1,
+        unitPrice,
+      });
+    }
     setIsAdding(false);
   };
 
   return (
-    <Sheet open onOpenChange={() => onClose()}>
-      <SheetContent side="bottom" className="rounded-t-3xl px-6 py-8">
-        <SheetHeader className="mb-4 text-left">
-          {item.imageUrl && (
-            <div className="relative mx-auto mb-4 h-32 w-32 overflow-hidden rounded-2xl bg-zinc-50">
-              <Image
-                src={item.imageUrl}
-                alt={item.name}
-                fill
-                sizes="128px"
-                className="object-cover"
-              />
-            </div>
-          )}
-          <SheetTitle className="text-2xl font-bold text-zinc-900">{item.name}</SheetTitle>
-        </SheetHeader>
-
-        <div className="flex flex-col gap-6 py-2 pb-6">
-          {/* 온도 선택 */}
-          {!item.isFood && (item.hasHot || item.hasIce) && (
-            <div>
-              <p className="mb-3 text-sm font-bold text-zinc-900">온도</p>
-              <div className="flex gap-2">
-                {item.hasHot && (
-                  <button
-                    onClick={() => setTemperature("HOT")}
-                    className={`rounded-full px-5 py-2.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${temperature === "HOT"
-                        ? "bg-red-500 text-white shadow-md shadow-red-500/20"
-                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
-                      }`}
-                  >
-                    🔥 HOT
-                  </button>
-                )}
-                {item.hasIce && (
-                  <button
-                    onClick={() => setTemperature("ICE")}
-                    className={`rounded-full px-5 py-2.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${temperature === "ICE"
-                        ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
-                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
-                      }`}
-                  >
-                    🧊 ICE
-                  </button>
-                )}
+    <Sheet open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
+      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-3xl px-6 pb-8 pt-6">
+        {/* Scrollable area: header + options */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <SheetHeader className="mb-4 text-left">
+            {item.imageUrl && (
+              <div className="relative mx-auto mb-4 h-32 w-32 overflow-hidden rounded-2xl bg-zinc-50">
+                <Image
+                  src={item.imageUrl}
+                  alt={item.name}
+                  fill
+                  sizes="128px"
+                  className="object-cover"
+                />
               </div>
-            </div>
-          )}
+            )}
+            <SheetTitle className="text-2xl font-bold text-zinc-900">{item.name}</SheetTitle>
+          </SheetHeader>
 
-          {/* 사이즈 선택 */}
-          {!item.isFood && sizes.length > 1 && (
-            <div>
-              <p className="mb-3 text-sm font-bold text-zinc-900">사이즈</p>
-              <div className="flex gap-2">
-                {sizes.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setSize(s)}
-                    className={`flex-1 rounded-2xl py-3.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${size === s
-                        ? "bg-primary text-white shadow-md shadow-primary/20"
-                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
-                      }`}
-                  >
-                    {s === "S" ? "Small " : s === "M" ? "Medium " : "Large "}
-                    <span className="ml-1 text-[11px] opacity-80">
-                      {item.prices[s]?.toLocaleString()}원
-                    </span>
-                  </button>
-                ))}
+          <div className="flex flex-col gap-6 py-2">
+            {/* 온도 선택 */}
+            {!item.isFood && (item.hasHot || item.hasIce) && (
+              <div>
+                <p className="mb-3 text-sm font-bold text-zinc-900">온도</p>
+                <div className="flex gap-2">
+                  {item.hasHot && (
+                    <button
+                      onClick={() => setTemperature("HOT")}
+                      className={`rounded-full px-5 py-2.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${temperature === "HOT"
+                          ? "bg-red-500 text-white shadow-md shadow-red-500/20"
+                          : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                        }`}
+                    >
+                      🔥 HOT
+                    </button>
+                  )}
+                  {item.hasIce && (
+                    <button
+                      onClick={() => setTemperature("ICE")}
+                      className={`rounded-full px-5 py-2.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${temperature === "ICE"
+                          ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
+                          : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                        }`}
+                    >
+                      🧊 ICE
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* 추가 옵션 */}
-          {!item.isFood && (
-            <div>
-              <p className="mb-3 text-sm font-bold text-zinc-900">추가 옵션</p>
-              <div className="flex flex-wrap gap-2">
-                {Object.entries(addonOptions).map(([key, opt]) => (
-                  <button
-                    key={key}
-                    onClick={() => toggleAddon(key)}
-                    className={`rounded-full px-4 py-2 text-xs font-bold transition-all hover:scale-[0.98] active:scale-95 ${selectedAddons.has(key)
-                        ? "bg-zinc-900 text-white shadow-md"
-                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
-                      }`}
-                  >
-                    {opt.label} +{opt.price.toLocaleString()}
-                  </button>
-                ))}
+            {/* 사이즈 선택 */}
+            {!item.isFood && sizes.length > 1 && (
+              <div>
+                <p className="mb-3 text-sm font-bold text-zinc-900">사이즈</p>
+                <div className="flex gap-2">
+                  {sizes.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setSize(s)}
+                      className={`flex-1 rounded-2xl py-3.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${size === s
+                          ? "bg-primary text-white shadow-md shadow-primary/20"
+                          : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                        }`}
+                    >
+                      {s === "S" ? "Small " : s === "M" ? "Medium " : "Large "}
+                      <span className="ml-1 text-[11px] opacity-80">
+                        {item.prices[s]?.toLocaleString()}원
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* 담기 버튼 */}
-          <Button
-            size="lg"
-            className="mt-4 h-14 w-full rounded-2xl bg-primary text-lg font-bold text-white shadow-xl shadow-primary/30 transition-all hover:bg-orange-600 active:scale-[0.98]"
-            onClick={handleAdd}
-            disabled={isAdding}
-          >
-            {isAdding
-              ? "담는 중..."
-              : `${unitPrice.toLocaleString()}원 담기`}
-          </Button>
+            {/* 추가 옵션 */}
+            {!item.isFood && (
+              <div>
+                <p className="mb-3 text-sm font-bold text-zinc-900">추가 옵션</p>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(addonOptions).map(([key, opt]) => (
+                    <button
+                      key={key}
+                      onClick={() => toggleAddon(key)}
+                      className={`rounded-full px-4 py-2 text-xs font-bold transition-all hover:scale-[0.98] active:scale-95 ${selectedAddons.has(key)
+                          ? "bg-zinc-900 text-white shadow-md"
+                          : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                        }`}
+                    >
+                      {opt.label} +{opt.price.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
+
+        {/* 담기/변경 버튼 — 항상 하단에 고정 */}
+        <Button
+          size="lg"
+          className={`mt-4 h-14 w-full shrink-0 rounded-2xl text-lg font-bold text-white shadow-xl transition-all active:scale-[0.98] ${isEditMode ? "bg-zinc-900 hover:bg-zinc-800 shadow-zinc-900/20" : "bg-primary hover:bg-orange-600 shadow-primary/30"}`}
+          onClick={handleSubmit}
+          disabled={isAdding}
+        >
+          {isAdding
+            ? (isEditMode ? "변경 중..." : "담는 중...")
+            : (isEditMode ? `${unitPrice.toLocaleString()}원 변경` : `${unitPrice.toLocaleString()}원 담기`)}
+        </Button>
       </SheetContent>
     </Sheet>
   );

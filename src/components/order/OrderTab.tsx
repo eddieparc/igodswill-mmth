@@ -17,11 +17,13 @@ interface OrderTabProps {
   cafeId: string;
   onDelete: (orderId: number) => void;
   onCopyOrder: (order: OrderItem) => void;
+  onEditOrder: (order: OrderItem) => void;
   onChangeName: (newName: string) => Promise<void>;
+  onTogglePass: (isPass: boolean) => void;
   isClosed: boolean;
 }
 
-export function OrderTab({ session, orders, participants, myName, cafeId, onDelete, onCopyOrder, onChangeName, isClosed }: OrderTabProps) {
+export function OrderTab({ session, orders, participants, myName, cafeId, onDelete, onCopyOrder, onEditOrder, onChangeName, onTogglePass, isClosed }: OrderTabProps) {
   const settlement = useMemo(
     () => calculateSettlement(session, orders),
     [session.subsidy, session.splitMode, session.subsidyMode, orders]
@@ -47,7 +49,7 @@ export function OrderTab({ session, orders, participants, myName, cafeId, onDele
     <div className="flex flex-col gap-4 pt-3">
       <OrderSummary orders={orders} />
       <Separator />
-      <OrderByPerson orders={orders} participants={participantsWithoutOrders} myName={myName} onDelete={onDelete} onCopyOrder={onCopyOrder} onChangeName={onChangeName} isClosed={isClosed} />
+      <OrderByPerson orders={orders} participants={participantsWithoutOrders} myName={myName} onDelete={onDelete} onCopyOrder={onCopyOrder} onEditOrder={onEditOrder} onChangeName={onChangeName} onTogglePass={onTogglePass} isClosed={isClosed} />
       <Separator />
       <CopyButton
         session={session}

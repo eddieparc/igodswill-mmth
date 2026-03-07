@@ -94,3 +94,8 @@ export function setMyName(sessionId: string, name: string): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(`${NAME_PREFIX}${sessionId}`, name);
 }
+
+export function removeMyName(sessionId: string): void {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(`${NAME_PREFIX}${sessionId}`);
+}

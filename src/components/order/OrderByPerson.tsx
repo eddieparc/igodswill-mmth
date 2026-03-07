@@ -22,11 +22,13 @@ interface OrderByPersonProps {
   myName: string;
   onDelete: (orderId: number) => void;
   onCopyOrder: (order: OrderItem) => void;
+  onEditOrder: (order: OrderItem) => void;
   onChangeName: (newName: string) => Promise<void>;
+  onTogglePass: (isPass: boolean) => void;
   isClosed: boolean;
 }
 
-export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOrder, onChangeName, isClosed }: OrderByPersonProps) {
+export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOrder, onEditOrder, onChangeName, onTogglePass, isClosed }: OrderByPersonProps) {
   const { toast } = useToast();
   const [pendingDeleteOrder, setPendingDeleteOrder] = useState<OrderItem | null>(null);
   const [showNameDialog, setShowNameDialog] = useState(false);
@@ -120,14 +122,26 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                             {(order.unitPrice * order.quantity).toLocaleString()}원
                           </span>
                           {isMe ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 px-2 text-xs text-destructive"
-                              onClick={() => setPendingDeleteOrder(order)}
-                            >
-                              삭제
-                            </Button>
+                            <>
+                              {!isClosed && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 px-2 text-xs text-zinc-500"
+                                  onClick={() => onEditOrder(order)}
+                                >
+                                  수정
+                                </Button>
+                              )}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 px-2 text-xs text-destructive"
+                                onClick={() => setPendingDeleteOrder(order)}
+                              >
+                                삭제
+                              </Button>
+                            </>
                           ) : (
                             !isClosed && (
                               <Button
@@ -151,22 +165,41 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
           })}
 
           {/* 참여했지만 아직 주문하지 않은 사람들 */}
-          {participants.map((p) => (
-            <div key={p.id} className="rounded-2xl bg-white/60 p-5 ring-1 ring-zinc-100/60">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-zinc-400 text-lg">
-                    {p.name}
-                  </span>
-                  {p.name === myName && (
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
-                  )}
-                  {p.name === myName && <NameEditButton />}
+          {participants.map((p) => {
+            const isMe = p.name === myName;
+            return (
+              <div key={p.id} className="rounded-2xl bg-white/60 p-5 ring-1 ring-zinc-100/60">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-zinc-400 text-lg">
+                      {p.name}
+                    </span>
+                    {isMe && (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
+                    )}
+                    {isMe && <NameEditButton />}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {p.isPass ? (
+                      <span className="text-sm text-zinc-400">안 마실래요 🙅</span>
+                    ) : (
+                      <span className="text-sm text-zinc-400">메뉴 골라보는 중 🤔</span>
+                    )}
+                    {isMe && !isClosed && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`h-7 rounded-full px-3 text-xs font-semibold ${p.isPass ? "text-primary" : "text-zinc-400"}`}
+                        onClick={() => onTogglePass(!p.isPass)}
+                      >
+                        {p.isPass ? "취소" : "안 마실래요"}
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                <span className="text-sm text-zinc-400">메뉴 골라보는 중 🤔</span>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

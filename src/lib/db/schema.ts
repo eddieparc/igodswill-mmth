@@ -53,6 +53,7 @@ export const participants = pgTable("participants", {
   name: text("name").notNull(),
   joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
   userToken: text("user_token"), // 브라우저 고유 토큰 (본인 식별용)
+  isPass: boolean("is_pass").default(false).notNull(), // 안 마시는 사람
 }, (t) => [
   unique().on(t.sessionId, t.name),
 ]);

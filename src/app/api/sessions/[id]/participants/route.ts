@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { sessions, participants } from "@/lib/db/schema";
+import { sessions, participants, orders } from "@/lib/db/schema";
 
 export async function POST(
   request: Request,
@@ -69,4 +69,73 @@ export async function GET(
   });
 
   return NextResponse.json({ name: participant?.name ?? null });
+}
+
+// DELETE: 주문방 나가기 (참여자 본인만 가능)
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const { searchParams } = new URL(request.url);
+  const userToken = searchParams.get("userToken");
+  const name = searchParams.get("name");
+
+  if (!name || !userToken) {
+    return NextResponse.json({ error: "name과 userToken은 필수입니다" }, { status: 400 });
+  }
+
+  // 본인 확인: userToken이 일치하는 참여자인지 검증
+  const participant = await db.query.participants.findFirst({
+    where: (p, { and, eq }) =>
+      and(eq(p.sessionId, id), eq(p.name, name), eq(p.userToken, userToken)),
+  });
+
+  if (!participant) {
+    return NextResponse.json({ error: "본인의 참여 기록만 삭제할 수 있습니다" }, { status: 403 });
+  }
+
+  // 참여자의 주문도 함께 삭제
+  await db
+    .delete(orders)
+    .where(and(eq(orders.sessionId, id), eq(orders.personName, name)));
+
+  // 참여자 삭제
+  await db
+    .delete(participants)
+    .where(and(eq(participants.sessionId, id), eq(participants.name, name)));
+
+  return NextResponse.json({ success: true });
+}
+
+// PATCH: 참여자 상태 변경 (isPass 토글)
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const body = await request.json();
+  const { name, userToken, isPass } = body;
+
+  if (!name || !userToken || typeof isPass !== "boolean") {
+    return NextResponse.json({ error: "name, userToken, isPass는 필수입니다" }, { status: 400 });
+  }
+
+  // 본인 확인
+  const participant = await db.query.participants.findFirst({
+    where: (p, { and, eq }) =>
+      and(eq(p.sessionId, id), eq(p.name, name), eq(p.userToken, userToken)),
+  });
+
+  if (!participant) {
+    return NextResponse.json({ error: "본인의 참여 기록만 수정할 수 있습니다" }, { status: 403 });
+  }
+
+  const [updated] = await db
+    .update(participants)
+    .set({ isPass })
+    .where(and(eq(participants.sessionId, id), eq(participants.name, name)))
+    .returning();
+
+  return NextResponse.json(updated);
 }

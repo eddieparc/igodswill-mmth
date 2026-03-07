@@ -8,6 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SessionHeader } from "@/components/session/SessionHeader";
 import { JoinModal } from "@/components/session/JoinModal";
 import { MenuTab } from "@/components/menu/MenuTab";
+import { OptionSheet } from "@/components/menu/OptionSheet";
+import { getCafe } from "@/lib/cafes/registry";
 import { OrderTab } from "@/components/order/OrderTab";
 import { SettlementTab } from "@/components/settlement/SettlementTab";
 import { MyOrderBar } from "@/components/order/MyOrderBar";
@@ -19,6 +21,8 @@ import {
   addRecentSession,
   updateRecentSessionName,
   getCreatorToken,
+  removeMyName,
+  removeRecentSession,
 } from "@/lib/storage";
 
 export default function SessionPage({
@@ -29,13 +33,14 @@ export default function SessionPage({
   const { sessionId } = use(params);
   const { session, isLoading, isError, mutate, updateSession } =
     useSession(sessionId);
-  const { addOrder, deleteOrder } = useOrders(sessionId, () => mutate());
+  const { addOrder, deleteOrder, updateOrder } = useOrders(sessionId, () => mutate());
   const { toast } = useToast();
 
   const [myName, setMyName] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("menu");
   const [isRestoringName, setIsRestoringName] = useState(true);
   const knownParticipantsRef = useRef<Set<string>>(new Set());
+  const [editingOrder, setEditingOrder] = useState<OrderItem | null>(null);
 
   const userToken = getUserToken();
   const isCreator = !!getCreatorToken(sessionId);
@@ -141,6 +146,32 @@ export default function SessionPage({
     }
   };
 
+  const handleLeave = async () => {
+    if (!myName) return;
+    const res = await fetch(
+      `/api/sessions/${sessionId}/participants?name=${encodeURIComponent(myName)}&userToken=${encodeURIComponent(userToken)}`,
+      { method: "DELETE" }
+    );
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || "나가기 실패");
+    }
+    removeMyName(sessionId);
+    removeRecentSession(sessionId);
+    setMyName(null);
+    mutate();
+  };
+
+  const handleTogglePass = async (isPass: boolean) => {
+    if (!myName) return;
+    await fetch(`/api/sessions/${sessionId}/participants`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: myName, userToken, isPass }),
+    });
+    mutate();
+  };
+
   // 새 참여자 감지 → 토스트
   useEffect(() => {
     if (!session || !myName) return;
@@ -225,6 +256,22 @@ export default function SessionPage({
     }
   };
 
+  // 주문 수정: MenuItem을 찾아 OptionSheet 열기
+  const handleEditOrder = (order: OrderItem) => {
+    setEditingOrder(order);
+  };
+
+  const handleUpdateOrder = async (orderId: number, updates: Record<string, unknown>) => {
+    try {
+      await updateOrder(orderId, updates);
+      setEditingOrder(null);
+      toast("주문이 변경되었습니다", "success");
+    } catch {
+      toast("주문 변경에 실패했습니다", "error");
+    }
+  };
+
+
   return (
     <div className="flex min-h-dvh flex-col bg-zinc-50">
       <SessionHeader
@@ -233,6 +280,7 @@ export default function SessionPage({
         isCreator={isCreator}
         onToggleClose={() => updateSession({ isClosed: !session.isClosed })}
         onDelete={handleDelete}
+        onLeave={handleLeave}
         onUpdateSession={updateSession}
       />
 
@@ -262,7 +310,7 @@ export default function SessionPage({
         </TabsContent>
 
         <TabsContent value="orders" className="flex-1 px-4 pb-24">
-          <OrderTab session={session} orders={session.orders} participants={session.participants} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} onCopyOrder={handleCopyOrder} onChangeName={handleChangeName} isClosed={session.isClosed} />
+          <OrderTab session={session} orders={session.orders} participants={session.participants} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} onCopyOrder={handleCopyOrder} onEditOrder={handleEditOrder} onChangeName={handleChangeName} onTogglePass={handleTogglePass} isClosed={session.isClosed} />
         </TabsContent>
 
         <TabsContent value="settlement" className="flex-1 px-4 pb-24">
@@ -279,6 +327,26 @@ export default function SessionPage({
         orders={myOrders}
         onViewOrders={() => setActiveTab("orders")}
       />
+
+      {/* 주문 수정 OptionSheet */}
+      {editingOrder && (() => {
+        const cafe = getCafe(session.cafeId);
+        const menuItem = cafe?.menu.flatMap((c) => c.items).find((i) => i.id === editingOrder.menuItemId);
+        if (!menuItem) return null;
+        return (
+          <OptionSheet
+            item={menuItem}
+            myName={myName}
+            addonOptions={cafe?.addonOptions ?? {}}
+            open={true}
+            onClose={() => setEditingOrder(null)}
+            onAdd={async () => {}}
+            editOrder={editingOrder}
+            onEdit={handleUpdateOrder}
+          />
+        );
+      })()}
+
     </div>
   );
 }

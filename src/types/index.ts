@@ -66,6 +66,7 @@ export interface ParticipantData {
   sessionId: string;
   name: string;
   joinedAt: string;
+  isPass: boolean;
 }
 
 export interface SessionWithOrders extends SessionData {
