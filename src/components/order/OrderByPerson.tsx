@@ -1,16 +1,37 @@
 "use client";
 
+import { useState } from "react";
 import type { OrderItem, ParticipantData } from "@/types";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast";
+import { Copy, Pencil } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
 
 interface OrderByPersonProps {
   orders: OrderItem[];
   participants: ParticipantData[];
   myName: string;
   onDelete: (orderId: number) => void;
+  onCopyOrder: (order: OrderItem) => void;
+  onChangeName: (newName: string) => Promise<void>;
+  isClosed: boolean;
 }
 
-export function OrderByPerson({ orders, participants, myName, onDelete }: OrderByPersonProps) {
+export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOrder, onChangeName, isClosed }: OrderByPersonProps) {
+  const { toast } = useToast();
+  const [pendingDeleteOrder, setPendingDeleteOrder] = useState<OrderItem | null>(null);
+  const [showNameDialog, setShowNameDialog] = useState(false);
+  const [newName, setNewName] = useState("");
+
   // 사람별 그룹핑
   const byPerson = new Map<string, OrderItem[]>();
   for (const order of orders) {
@@ -19,91 +40,202 @@ export function OrderByPerson({ orders, participants, myName, onDelete }: OrderB
     byPerson.set(order.personName, list);
   }
 
+  const openNameDialog = () => {
+    setNewName(myName);
+    setShowNameDialog(true);
+  };
+
+  const handleNameSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newName.trim();
+    if (!trimmed || trimmed === myName) return;
+    await onChangeName(trimmed);
+    setShowNameDialog(false);
+    toast("이름이 변경되었습니다", "success");
+  };
+
+  const NameEditButton = () => (
+    <button
+      onClick={openNameDialog}
+      className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500"
+      aria-label="이름 변경"
+    >
+      <Pencil className="size-3" />
+    </button>
+  );
+
   return (
-    <div>
-      <h3 className="mb-2 font-bold">개인별 주문</h3>
-      <div className="space-y-3">
-        {Array.from(byPerson.entries()).map(([name, personOrders]) => {
-          const personTotal = personOrders.reduce(
-            (sum, o) => sum + o.unitPrice * o.quantity,
-            0
-          );
-          const isMe = name === myName;
+    <>
+      <div>
+        <h3 className="mb-2 font-bold">개인별 주문</h3>
+        <div className="space-y-3">
+          {Array.from(byPerson.entries()).map(([name, personOrders]) => {
+            const personTotal = personOrders.reduce(
+              (sum, o) => sum + o.unitPrice * o.quantity,
+              0
+            );
+            const isMe = name === myName;
 
-          return (
-            <div key={name} className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="font-semibold text-zinc-900 text-lg">
-                  {name}
-                  {isMe && (
-                    <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
-                  )}
-                </span>
-                <span className="font-bold text-primary">
-                  {personTotal.toLocaleString()}원
-                </span>
-              </div>
-              <div className="space-y-2">
-                {personOrders.map((order) => {
-                  const label = [
-                    order.menuName,
-                    order.temperature,
-                    order.size,
-                  ]
-                    .filter(Boolean)
-                    .join(" ");
-                  const optionLabels = (order.options ?? []).map((o) => o.label).join(", ");
+            return (
+              <div key={name} className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100">
+                <div className="mb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-zinc-900 text-lg">
+                      {name}
+                    </span>
+                    {isMe && (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
+                    )}
+                    {isMe && <NameEditButton />}
+                  </div>
+                  <span className="font-bold text-primary">
+                    {personTotal.toLocaleString()}원
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {personOrders.map((order) => {
+                    const label = [
+                      order.menuName,
+                      order.temperature,
+                      order.size,
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
+                    const optionLabels = (order.options ?? []).map((o) => o.label).join(", ");
 
-                  return (
-                    <div
-                      key={order.id}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span className="text-muted-foreground">
-                        • {label}
-                        {optionLabels && (
-                          <span className="text-xs"> ({optionLabels})</span>
-                        )}
-                        {order.quantity > 1 && ` ×${order.quantity}`}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">
-                          {(order.unitPrice * order.quantity).toLocaleString()}원
+                    return (
+                      <div
+                        key={order.id}
+                        className="flex items-center justify-between text-sm"
+                      >
+                        <span className="text-muted-foreground">
+                          • {label}
+                          {optionLabels && (
+                            <span className="text-xs"> ({optionLabels})</span>
+                          )}
+                          {order.quantity > 1 && ` ×${order.quantity}`}
                         </span>
-                        {isMe && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 px-2 text-xs text-destructive"
-                            onClick={() => onDelete(order.id)}
-                          >
-                            삭제
-                          </Button>
-                        )}
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground">
+                            {(order.unitPrice * order.quantity).toLocaleString()}원
+                          </span>
+                          {isMe ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-6 px-2 text-xs text-destructive"
+                              onClick={() => setPendingDeleteOrder(order)}
+                            >
+                              삭제
+                            </Button>
+                          ) : (
+                            !isClosed && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 gap-1 px-2 text-xs text-primary"
+                                onClick={() => onCopyOrder(order)}
+                              >
+                                <Copy className="size-3" />
+                                나도 이거로!
+                              </Button>
+                            )
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* 참여했지만 아직 주문하지 않은 사람들 */}
+          {participants.map((p) => (
+            <div key={p.id} className="rounded-2xl bg-white/60 p-5 ring-1 ring-zinc-100/60">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-zinc-400 text-lg">
+                    {p.name}
+                  </span>
+                  {p.name === myName && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
+                  )}
+                  {p.name === myName && <NameEditButton />}
+                </div>
+                <span className="text-sm text-zinc-400">메뉴 골라보는 중 🤔</span>
               </div>
             </div>
-          );
-        })}
-
-        {/* 참여했지만 아직 주문하지 않은 사람들 */}
-        {participants.map((p) => (
-          <div key={p.id} className="rounded-2xl bg-white/60 p-5 ring-1 ring-zinc-100/60">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-zinc-400 text-lg">
-                {p.name}
-                {p.name === myName && (
-                  <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
-                )}
-              </span>
-              <span className="text-sm text-zinc-400">메뉴 골라보는 중 🤔</span>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!pendingDeleteOrder} onOpenChange={(open) => { if (!open) setPendingDeleteOrder(null); }}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>주문 삭제</DialogTitle>
+            <DialogDescription>
+              {pendingDeleteOrder && (
+                <>
+                  <strong>{pendingDeleteOrder.menuName}</strong>을(를) 정말 삭제하시겠습니까?
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>
+              취소
+            </DialogClose>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (pendingDeleteOrder) {
+                  onDelete(pendingDeleteOrder.id);
+                  setPendingDeleteOrder(null);
+                }
+              }}
+            >
+              삭제
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Name Change Dialog */}
+      <Dialog open={showNameDialog} onOpenChange={setShowNameDialog}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>이름 변경</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleNameSubmit} className="flex flex-col gap-4">
+            <Input
+              placeholder="새 이름을 입력하세요"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              autoFocus
+              className="h-12 rounded-xl border-zinc-200 bg-zinc-50/50 px-4 text-base focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
+            />
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 flex-1 rounded-xl font-semibold"
+                onClick={() => setShowNameDialog(false)}
+              >
+                취소
+              </Button>
+              <Button
+                type="submit"
+                className="h-11 flex-1 rounded-xl font-semibold"
+                disabled={!newName.trim() || newName.trim() === myName}
+              >
+                변경
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
