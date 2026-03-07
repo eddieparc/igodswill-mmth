@@ -6,6 +6,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { ScrollLockEffect } from "@/lib/scroll-lock"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -48,6 +49,7 @@ function SheetContent({
 }) {
   return (
     <SheetPortal>
+      <ScrollLockEffect />
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"

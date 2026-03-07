@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
+import { ScrollLockEffect } from "@/lib/scroll-lock";
 
 interface Toast {
   id: string;
@@ -61,7 +62,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
       {/* Confirm dialog */}
       {confirmState && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <><ScrollLockEffect /><div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-xs animate-in fade-in zoom-in-95 rounded-2xl bg-white p-5 shadow-xl">
             <p className="mb-4 text-center text-sm leading-relaxed">
               {confirmState.message}
@@ -81,7 +82,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           </div>
-        </div>
+        </div></>
       )}
     </ToastContext.Provider>
   );
