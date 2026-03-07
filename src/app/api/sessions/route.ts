@@ -5,11 +5,11 @@ import { sessions } from "@/lib/db/schema";
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const { title, creatorName } = body;
+  const { title, creatorName, cafeId } = body;
 
-  if (!title || !creatorName) {
+  if (!title || !creatorName || !cafeId) {
     return NextResponse.json(
-      { error: "title과 creatorName은 필수입니다" },
+      { error: "title, creatorName, cafeId는 필수입니다" },
       { status: 400 }
     );
   }
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   const [session] = await db
     .insert(sessions)
-    .values({ id, title, creatorName })
+    .values({ id, title, creatorName, cafeId })
     .returning();
 
   return NextResponse.json(session, { status: 201 });

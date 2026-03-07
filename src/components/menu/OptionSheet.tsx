@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import type { MenuItem, CreateOrderRequest, OrderOption } from "@/types";
-import { ADDON_OPTIONS } from "@/lib/menu-data";
+import type { AddonOptions } from "@/lib/cafes/types";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -14,11 +14,12 @@ import {
 interface OptionSheetProps {
   item: MenuItem;
   myName: string;
+  addonOptions: AddonOptions;
   onClose: () => void;
   onAdd: (order: CreateOrderRequest) => Promise<void>;
 }
 
-export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) {
+export function OptionSheet({ item, myName, addonOptions, onClose, onAdd }: OptionSheetProps) {
   const sizes = Object.keys(item.prices) as ("S" | "M" | "L")[];
   const defaultSize = sizes.includes("M") ? "M" : sizes[0];
 
@@ -41,7 +42,7 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
   const unitPrice = useMemo(() => {
     const basePrice = item.prices[size as "S" | "M" | "L"] ?? 0;
     const addonPrice = Array.from(selectedAddons).reduce((sum, key) => {
-      const opt = ADDON_OPTIONS[key as keyof typeof ADDON_OPTIONS];
+      const opt = addonOptions[key];
       return sum + (opt?.price ?? 0);
     }, 0);
     return basePrice + addonPrice;
@@ -50,7 +51,7 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
   const handleAdd = async () => {
     setIsAdding(true);
     const options: OrderOption[] = Array.from(selectedAddons).map((key) => {
-      const opt = ADDON_OPTIONS[key as keyof typeof ADDON_OPTIONS];
+      const opt = addonOptions[key];
       return { type: key, label: opt.label, price: opt.price };
     });
 
@@ -135,7 +136,7 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
             <div>
               <p className="mb-3 text-sm font-bold text-zinc-900">추가 옵션</p>
               <div className="flex flex-wrap gap-2">
-                {Object.entries(ADDON_OPTIONS).map(([key, opt]) => (
+                {Object.entries(addonOptions).map(([key, opt]) => (
                   <button
                     key={key}
                     onClick={() => toggleAddon(key)}

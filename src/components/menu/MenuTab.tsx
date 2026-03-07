@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MENU_DATA } from "@/lib/menu-data";
+import { getCafe } from "@/lib/cafes/registry";
 import type { CreateOrderRequest, MenuItem } from "@/types";
 import { MenuCard } from "./MenuCard";
 import { OptionSheet } from "./OptionSheet";
@@ -12,17 +12,22 @@ interface MenuTabProps {
   onAddOrder: (order: CreateOrderRequest) => Promise<unknown>;
   myName: string;
   isClosed: boolean;
+  cafeId: string;
 }
 
-export function MenuTab({ onAddOrder, myName, isClosed }: MenuTabProps) {
-  const [selectedCategory, setSelectedCategory] = useState(MENU_DATA[0].id);
+export function MenuTab({ onAddOrder, myName, isClosed, cafeId }: MenuTabProps) {
+  const cafe = getCafe(cafeId);
+  const menuData = cafe?.menu ?? [];
+  const addonOptions = cafe?.addonOptions ?? {};
+
+  const [selectedCategory, setSelectedCategory] = useState(menuData[0]?.id ?? "");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const currentCategory = MENU_DATA.find((c) => c.id === selectedCategory);
+  const currentCategory = menuData.find((c) => c.id === selectedCategory);
 
   const filteredItems = searchQuery
-    ? MENU_DATA.flatMap((c) => c.items).filter((item) =>
+    ? menuData.flatMap((c) => c.items).filter((item) =>
         item.name.includes(searchQuery)
       )
     : currentCategory?.items ?? [];
@@ -45,7 +50,7 @@ export function MenuTab({ onAddOrder, myName, isClosed }: MenuTabProps) {
 
       {!searchQuery && (
         <CategoryTabs
-          categories={MENU_DATA}
+          categories={menuData}
           selected={selectedCategory}
           onSelect={setSelectedCategory}
         />
@@ -71,6 +76,7 @@ export function MenuTab({ onAddOrder, myName, isClosed }: MenuTabProps) {
         <OptionSheet
           item={selectedItem}
           myName={myName}
+          addonOptions={addonOptions}
           onClose={() => setSelectedItem(null)}
           onAdd={async (order) => {
             await onAddOrder(order);

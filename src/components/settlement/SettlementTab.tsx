@@ -6,14 +6,16 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CopyButton } from "./CopyButton";
+import { getCafe } from "@/lib/cafes/registry";
 
 interface SettlementTabProps {
   session: SessionData;
   orders: OrderItem[];
   onUpdateSession: (updates: UpdateSessionRequest) => void;
+  cafeId: string;
 }
 
-export function SettlementTab({ session, orders, onUpdateSession }: SettlementTabProps) {
+export function SettlementTab({ session, orders, onUpdateSession, cafeId }: SettlementTabProps) {
   // 로컬 입력 상태 (타이핑 중 SWR 폴링에 의한 값 리셋 방지)
   const [localSubsidy, setLocalSubsidy] = useState(String(session.subsidy || ""));
   const [isFocused, setIsFocused] = useState(false);
@@ -229,7 +231,7 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
       <Separator />
 
       {/* 복사 버튼 */}
-      <CopyButton session={session} orders={orders} settlement={settlement} />
+      <CopyButton session={session} orders={orders} settlement={settlement} cafeName={getCafe(cafeId)?.displayName ?? "주문서"} />
     </div>
   );
 }

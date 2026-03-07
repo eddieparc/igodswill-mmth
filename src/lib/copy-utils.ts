@@ -3,9 +3,9 @@ import type { OrderItem, SessionData, SettlementSummary } from "@/types";
 /**
  * 매장 전달용 — 메뉴별 수량만 간결하게
  */
-export function formatForStore(orders: OrderItem[]): string {
+export function formatForStore(orders: OrderItem[], cafeName: string): string {
   const grouped = groupOrdersByMenu(orders);
-  const lines = ["📋 매머드커피 효령로점 주문서", ""];
+  const lines = [`📋 ${cafeName} 주문서`, ""];
 
   for (const [key, items] of Object.entries(grouped)) {
     const totalQty = items.reduce((sum, o) => sum + o.quantity, 0);
@@ -21,11 +21,12 @@ export function formatForStore(orders: OrderItem[]): string {
 export function formatFullOrder(
   session: SessionData,
   orders: OrderItem[],
-  settlement: SettlementSummary
+  settlement: SettlementSummary,
+  cafeName: string
 ): string {
   const date = new Date(session.createdAt).toLocaleDateString("ko-KR");
   const lines = [
-    `📋 매머드커피 효령로점 주문서`,
+    `📋 ${cafeName} 주문서`,
     `${date} ${session.title}`,
     "",
     "[메뉴별 수량]",

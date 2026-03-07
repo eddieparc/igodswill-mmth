@@ -10,17 +10,18 @@ interface CopyButtonProps {
   session: SessionData;
   orders: OrderItem[];
   settlement: SettlementSummary;
+  cafeName: string;
 }
 
-export function CopyButton({ session, orders, settlement }: CopyButtonProps) {
+export function CopyButton({ session, orders, settlement, cafeName }: CopyButtonProps) {
   const [copied, setCopied] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handleCopy = async (type: "store" | "full") => {
     const text =
       type === "store"
-        ? formatForStore(orders)
-        : formatFullOrder(session, orders, settlement);
+        ? formatForStore(orders, cafeName)
+        : formatFullOrder(session, orders, settlement, cafeName);
 
     const ok = await copyToClipboard(text);
     if (ok) {

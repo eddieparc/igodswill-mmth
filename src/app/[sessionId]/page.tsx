@@ -110,6 +110,7 @@ export default function SessionPage({
             onAddOrder={addOrder}
             myName={myName}
             isClosed={session.isClosed}
+            cafeId={session.cafeId}
           />
         </TabsContent>
 
@@ -122,6 +123,7 @@ export default function SessionPage({
             session={session}
             orders={session.orders}
             onUpdateSession={updateSession}
+            cafeId={session.cafeId}
           />
         </TabsContent>
       </Tabs>
