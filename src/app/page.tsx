@@ -103,9 +103,20 @@ export default function Home() {
             </Button>
           </form>
         </div>
-        <p className="mt-8 text-center text-xs text-zinc-400">
-          만든사람: LIKE 박지건
-        </p>
+        <div className="mt-8 space-y-2 text-center text-xs text-zinc-400">
+          <p>
+            가격은 참고용이에요. 메뉴 추가·가격 수정·버그 제보는{" "}
+            <a
+              href="https://open.kakao.com/o/sU2iTeki"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-yellow-600 underline underline-offset-2 hover:text-yellow-700"
+            >
+              카카오톡 오픈채팅
+            </a>
+            으로 알려주세요!
+          </p>
+          <p>만든사람: LIKE 박지건</p>
       </div>
     </div>
   );

@@ -22,8 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className="font-sans antialiased">
-        <ToastProvider>{children}</ToastProvider>
+      <body className="bg-zinc-100 font-sans antialiased">
+        <div className="mx-auto min-h-dvh max-w-lg bg-zinc-50 shadow-[0_0_40px_rgba(0,0,0,0.06)]">
+          <ToastProvider>{children}</ToastProvider>
+        </div>
       </body>
     </html>
   );
