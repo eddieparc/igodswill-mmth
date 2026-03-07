@@ -19,6 +19,7 @@ export const sessions = pgTable("sessions", {
   subsidyMode: text("subsidy_mode").default("total").notNull(), // 'total' | 'perPerson'
   isClosed: boolean("is_closed").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  creatorToken: text("creator_token"), // 생성자 증명용 nanoid (클라이언트에만 반환)
 });
 
 export const orders = pgTable("orders", {
@@ -51,6 +52,7 @@ export const participants = pgTable("participants", {
     .notNull(),
   name: text("name").notNull(),
   joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
+  userToken: text("user_token"), // 브라우저 고유 토큰 (본인 식별용)
 }, (t) => [
   unique().on(t.sessionId, t.name),
 ]);
