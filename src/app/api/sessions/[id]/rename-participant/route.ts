@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { sessions, orders } from "@/lib/db/schema";
+import { sessions, orders, participants } from "@/lib/db/schema";
 
 export async function POST(
   request: Request,
@@ -30,12 +30,18 @@ export async function POST(
     );
   }
 
-  // 해당 세션의 해당 이름 주문들 일괄 업데이트
-  const updated = await db
-    .update(orders)
-    .set({ personName: newName.trim() })
-    .where(and(eq(orders.sessionId, id), eq(orders.personName, oldName.trim())))
-    .returning();
+  // 주문 + 참여자 테이블 동시 업데이트
+  const [updatedOrders] = await Promise.all([
+    db
+      .update(orders)
+      .set({ personName: newName.trim() })
+      .where(and(eq(orders.sessionId, id), eq(orders.personName, oldName.trim())))
+      .returning(),
+    db
+      .update(participants)
+      .set({ name: newName.trim() })
+      .where(and(eq(participants.sessionId, id), eq(participants.name, oldName.trim()))),
+  ]);
 
-  return NextResponse.json({ updated: updated.length });
+  return NextResponse.json({ updated: updatedOrders.length });
 }

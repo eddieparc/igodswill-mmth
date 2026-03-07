@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { SessionData, OrderItem } from "@/types";
+import type { SessionData, OrderItem, ParticipantData } from "@/types";
 import { OrderSummary } from "./OrderSummary";
 import { OrderByPerson } from "./OrderByPerson";
 import { Separator } from "@/components/ui/separator";
@@ -12,18 +12,23 @@ import { getCafe } from "@/lib/cafes/registry";
 interface OrderTabProps {
   session: SessionData;
   orders: OrderItem[];
+  participants: ParticipantData[];
   myName: string;
   cafeId: string;
   onDelete: (orderId: number) => void;
 }
 
-export function OrderTab({ session, orders, myName, cafeId, onDelete }: OrderTabProps) {
+export function OrderTab({ session, orders, participants, myName, cafeId, onDelete }: OrderTabProps) {
   const settlement = useMemo(
     () => calculateSettlement(session, orders),
     [session.subsidy, session.splitMode, session.subsidyMode, orders]
   );
 
-  if (orders.length === 0) {
+  const participantsWithoutOrders = participants.filter(
+    (p) => !orders.some((o) => o.personName === p.name)
+  );
+
+  if (orders.length === 0 && participantsWithoutOrders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <div className="mb-2 text-4xl">📋</div>
@@ -39,7 +44,7 @@ export function OrderTab({ session, orders, myName, cafeId, onDelete }: OrderTab
     <div className="flex flex-col gap-4 pt-3">
       <OrderSummary orders={orders} />
       <Separator />
-      <OrderByPerson orders={orders} myName={myName} onDelete={onDelete} />
+      <OrderByPerson orders={orders} participants={participantsWithoutOrders} myName={myName} onDelete={onDelete} />
       <Separator />
       <CopyButton
         session={session}

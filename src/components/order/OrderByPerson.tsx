@@ -1,15 +1,16 @@
 "use client";
 
-import type { OrderItem } from "@/types";
+import type { OrderItem, ParticipantData } from "@/types";
 import { Button } from "@/components/ui/button";
 
 interface OrderByPersonProps {
   orders: OrderItem[];
+  participants: ParticipantData[];
   myName: string;
   onDelete: (orderId: number) => void;
 }
 
-export function OrderByPerson({ orders, myName, onDelete }: OrderByPersonProps) {
+export function OrderByPerson({ orders, participants, myName, onDelete }: OrderByPersonProps) {
   // 사람별 그룹핑
   const byPerson = new Map<string, OrderItem[]>();
   for (const order of orders) {
@@ -87,6 +88,21 @@ export function OrderByPerson({ orders, myName, onDelete }: OrderByPersonProps) 
             </div>
           );
         })}
+
+        {/* 참여했지만 아직 주문하지 않은 사람들 */}
+        {participants.map((p) => (
+          <div key={p.id} className="rounded-2xl bg-white/60 p-5 ring-1 ring-zinc-100/60">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-zinc-400 text-lg">
+                {p.name}
+                {p.name === myName && (
+                  <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
+                )}
+              </span>
+              <span className="text-sm text-zinc-400">메뉴 골라보는 중 🤔</span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
