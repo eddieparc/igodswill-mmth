@@ -206,7 +206,7 @@ export function SettlementTab({ session, orders, onUpdateSession, cafeId }: Sett
       <Separator />
 
       {/* 복사 버튼 */}
-      <CopyButton session={session} orders={orders} settlement={settlement} cafeName={getCafe(cafeId)?.displayName ?? "주문서"} />
+      <CopyButton session={session} settlement={settlement} cafeName={getCafe(cafeId)?.displayName ?? "주문서"} />
     </div>
   );
 }

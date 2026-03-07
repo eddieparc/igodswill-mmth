@@ -111,3 +111,46 @@ function groupOrdersByMenu(orders: OrderItem[]): Record<string, OrderItem[]> {
 
   return grouped;
 }
+
+/**
+ * 단톡방 공유용 — 정산 요청 내역 (누가 얼마 내야 하는지)
+ */
+export function formatSettlementRequest(
+  session: SessionData,
+  settlement: SettlementSummary,
+  cafeName: string
+): string {
+  const date = new Date(session.createdAt).toLocaleDateString("ko-KR");
+  const lines = [
+    `💰 ${cafeName} 정산 요청`,
+    `${date} ${session.title}`,
+    "",
+    `총 주문: ${settlement.totalAmount.toLocaleString()}원`,
+  ];
+
+  if (settlement.subsidy > 0) {
+    const subsidyMode = session.subsidyMode ?? "total";
+    if (subsidyMode === "perPerson" && settlement.participantCount > 0) {
+      lines.push(
+        `지원금: -${session.subsidy.toLocaleString()}원 × ${settlement.participantCount}명 = -${settlement.subsidy.toLocaleString()}원`
+      );
+    } else {
+      lines.push(`지원금: -${settlement.subsidy.toLocaleString()}원`);
+    }
+    lines.push(`자부담: ${settlement.selfPayTotal.toLocaleString()}원`);
+  }
+
+  lines.push("");
+
+  if (session.splitMode === "equal") {
+    lines.push(`✅ 1인당 ${settlement.perPersonSelfPay.toLocaleString()}원 (균등 분할)`);
+  } else {
+    const modeLabel = session.splitMode === "individual" ? "각자 계산" : "주문 비례";
+    lines.push(`👤 개인별 정산 (${modeLabel})`);
+    for (const person of settlement.persons) {
+      lines.push(`• ${person.name} → ${person.selfPay.toLocaleString()}원`);
+    }
+  }
+
+  return lines.join("\n");
+}
