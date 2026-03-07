@@ -3,47 +3,36 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { SessionData, UpdateSessionRequest } from "@/types";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {
   Share2,
   EllipsisVertical,
   Lock,
-  Unlock,
+  LockOpen,
   Trash2,
   Pencil,
-  UserRoundPen,
   MessageCircleMore,
 } from "lucide-react";
 
 interface SessionHeaderProps {
   session: SessionData;
   myName: string;
-  sessionId: string;
+  isCreator: boolean;
   onToggleClose: () => void;
-  onDelete: () => void;
+  onDelete: () => Promise<void>;
   onUpdateSession: (updates: UpdateSessionRequest) => void;
-  onChangeName: (newName: string) => Promise<void>;
 }
 
 export function SessionHeader({
   session,
   myName,
-  sessionId,
+  isCreator,
   onToggleClose,
   onDelete,
   onUpdateSession,
-  onChangeName,
 }: SessionHeaderProps) {
   const router = useRouter();
   const { toast, confirm } = useToast();
@@ -51,8 +40,6 @@ export function SessionHeader({
   const [showMenu, setShowMenu] = useState(false);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [editTitle, setEditTitle] = useState(session.title);
-  const [showNameDialog, setShowNameDialog] = useState(false);
-  const [newName, setNewName] = useState("");
 
   const titleInputRef = useRef<HTMLInputElement>(null);
 
@@ -88,13 +75,16 @@ export function SessionHeader({
     setShowMenu(false);
     const ok = await confirm("정말 주문방을 삭제할까요?\n모든 주문이 사라집니다.");
     if (ok) {
-      onDelete();
-      router.push("/");
+      try {
+        await onDelete();
+        router.push("/");
+      } catch (e) {
+        toast(e instanceof Error ? e.message : "삭제에 실패했습니다", "error");
+      }
     }
   };
 
   const startEditingTitle = () => {
-    setShowMenu(false);
     setEditTitle(session.title);
     setIsEditingTitle(true);
   };
@@ -110,23 +100,7 @@ export function SessionHeader({
     }
   };
 
-  const openNameDialog = () => {
-    setShowMenu(false);
-    setNewName(myName);
-    setShowNameDialog(true);
-  };
-
-  const handleNameSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = newName.trim();
-    if (!trimmed || trimmed === myName) return;
-    await onChangeName(trimmed);
-    setShowNameDialog(false);
-    toast("이름이 변경되었습니다", "success");
-  };
-
   const handleToggleClose = () => {
-    setShowMenu(false);
     onToggleClose();
   };
 
@@ -159,33 +133,77 @@ export function SessionHeader({
           </div>
         </div>
 
-        {/* Session info */}
+        {/* Session info: title + inline actions */}
         <div className="px-4 pb-3 pt-0.5">
-          {isEditingTitle ? (
-            <input
-              ref={titleInputRef}
-              value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              onBlur={handleTitleSave}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-                if (e.key === "Escape") {
-                  setEditTitle(session.title);
-                  setIsEditingTitle(false);
-                }
-              }}
-              className="w-full truncate rounded-lg bg-transparent px-1.5 -mx-1.5 text-lg font-extrabold tracking-tight text-zinc-900 outline-none ring-2 ring-primary/40"
-            />
-          ) : (
-            <h1 className="truncate text-lg font-extrabold tracking-tight text-zinc-900">
-              {session.title}
-            </h1>
-          )}
+          <div className="flex items-center gap-1.5">
+            {isEditingTitle ? (
+              <input
+                ref={titleInputRef}
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                onBlur={handleTitleSave}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                  if (e.key === "Escape") {
+                    setEditTitle(session.title);
+                    setIsEditingTitle(false);
+                  }
+                }}
+                className="min-w-0 flex-1 truncate rounded-lg bg-transparent px-1.5 -mx-1.5 text-lg font-extrabold tracking-tight text-zinc-900 outline-none ring-2 ring-primary/40"
+              />
+            ) : (
+              <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold tracking-tight text-zinc-900">
+                {session.title}
+              </h1>
+            )}
+
+            {/* 연필 아이콘: 생성자만 세션 이름 수정 가능 */}
+            {isCreator && !isEditingTitle && (
+              <button
+                onClick={startEditingTitle}
+                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 active:bg-zinc-200"
+                aria-label="세션 이름 변경"
+              >
+                <Pencil className="size-3.5" />
+              </button>
+            )}
+
+            {/* 마감/재오픈 버튼: 생성자만 */}
+            {isCreator && (
+              <button
+                onClick={handleToggleClose}
+                className={cn(
+                  "flex h-7 flex-shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors active:scale-[0.97]",
+                  session.isClosed
+                    ? "bg-zinc-100 text-zinc-500 hover:bg-zinc-200"
+                    : "bg-red-50 text-red-500 hover:bg-red-100"
+                )}
+              >
+                {session.isClosed ? (
+                  <>
+                    <LockOpen className="size-3" />
+                    재오픈
+                  </>
+                ) : (
+                  <>
+                    <Lock className="size-3" />
+                    마감
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+
           <div className="mt-0.5 flex items-center gap-2">
             <span className="text-xs font-medium text-zinc-400">
               주문장 {session.creatorName}
             </span>
-            {session.isClosed && (
+            {isCreator && (
+              <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                나
+              </span>
+            )}
+            {session.isClosed && !isCreator && (
               <span className="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-500">
                 마감됨
               </span>
@@ -194,7 +212,7 @@ export function SessionHeader({
         </div>
       </header>
 
-      {/* Action Sheet */}
+      {/* Action Sheet — 문의 + 삭제(생성자만) */}
       <Sheet open={showMenu} onOpenChange={setShowMenu}>
         <SheetContent
           side="bottom"
@@ -208,33 +226,6 @@ export function SessionHeader({
 
           <nav className="flex flex-col">
             <ActionMenuItem
-              icon={<Pencil className="size-[18px]" />}
-              label="세션 이름 변경"
-              onClick={startEditingTitle}
-            />
-            <ActionMenuItem
-              icon={<UserRoundPen className="size-[18px]" />}
-              label="내 이름 변경"
-              subtitle={myName}
-              onClick={openNameDialog}
-            />
-            <ActionMenuItem
-              icon={
-                session.isClosed ? (
-                  <Unlock className="size-[18px]" />
-                ) : (
-                  <Lock className="size-[18px]" />
-                )
-              }
-              label={session.isClosed ? "주문 재오픈" : "주문 마감하기"}
-              onClick={handleToggleClose}
-            />
-
-            <div className="mx-6 my-1">
-              <Separator />
-            </div>
-
-            <ActionMenuItem
               icon={<MessageCircleMore className="size-[18px]" />}
               label="문의하기"
               subtitle="버그 제보 · 개선 요청"
@@ -244,16 +235,20 @@ export function SessionHeader({
               }}
             />
 
-            <div className="mx-6 my-1">
-              <Separator />
-            </div>
+            {isCreator && (
+              <>
+                <div className="mx-6 my-1">
+                  <Separator />
+                </div>
 
-            <ActionMenuItem
-              icon={<Trash2 className="size-[18px]" />}
-              label="주문방 삭제"
-              danger
-              onClick={handleDelete}
-            />
+                <ActionMenuItem
+                  icon={<Trash2 className="size-[18px]" />}
+                  label="주문방 삭제"
+                  danger
+                  onClick={handleDelete}
+                />
+              </>
+            )}
           </nav>
 
           <div className="mx-6 mt-4">
@@ -266,41 +261,6 @@ export function SessionHeader({
           </div>
         </SheetContent>
       </Sheet>
-
-      {/* Name Change Dialog */}
-      <Dialog open={showNameDialog} onOpenChange={setShowNameDialog}>
-        <DialogContent showCloseButton={false}>
-          <DialogHeader>
-            <DialogTitle>이름 변경</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleNameSubmit} className="flex flex-col gap-4">
-            <Input
-              placeholder="새 이름을 입력하세요"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              autoFocus
-              className="h-12 rounded-xl border-zinc-200 bg-zinc-50/50 px-4 text-base focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
-            />
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11 flex-1 rounded-xl font-semibold"
-                onClick={() => setShowNameDialog(false)}
-              >
-                취소
-              </Button>
-              <Button
-                type="submit"
-                className="h-11 flex-1 rounded-xl font-semibold"
-                disabled={!newName.trim() || newName.trim() === myName}
-              >
-                변경
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
