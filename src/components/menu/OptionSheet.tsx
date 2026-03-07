@@ -38,6 +38,7 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
     new Set(editOrder?.options?.map((o) => o.type) ?? [])
   );
   const [isAdding, setIsAdding] = useState(false);
+  const [quantity, setQuantity] = useState(editOrder?.quantity ?? 1);
 
   const toggleAddon = (key: string) => {
     setSelectedAddons((prev) => {
@@ -69,6 +70,7 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
         temperature: item.isFood ? undefined : temperature,
         size: item.isFood ? undefined : size,
         options,
+        quantity,
         unitPrice,
       });
     } else {
@@ -79,7 +81,7 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
         temperature: item.isFood ? undefined : temperature,
         size: item.isFood ? undefined : size,
         options,
-        quantity: 1,
+        quantity,
         unitPrice,
       });
     }
@@ -185,6 +187,29 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
           </div>
         </div>
 
+        {/* 수량 선택 */}
+        <div className="mt-4 flex items-center justify-between">
+          <p className="text-sm font-bold text-zinc-900">수량</p>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={quantity <= 1}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-100 text-lg font-bold text-zinc-600 transition-all hover:bg-zinc-200 active:scale-95 disabled:opacity-30"
+            >
+              −
+            </button>
+            <span className="w-8 text-center text-lg font-bold tabular-nums text-zinc-900">
+              {quantity}
+            </span>
+            <button
+              onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-100 text-lg font-bold text-zinc-600 transition-all hover:bg-zinc-200 active:scale-95"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
         {/* 담기/변경 버튼 — 항상 하단에 고정 */}
         <Button
           size="lg"
@@ -194,7 +219,9 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
         >
           {isAdding
             ? (isEditMode ? "변경 중..." : "담는 중...")
-            : (isEditMode ? `${unitPrice.toLocaleString()}원 변경` : `${unitPrice.toLocaleString()}원 담기`)}
+            : (isEditMode
+              ? `${(unitPrice * quantity).toLocaleString()}원 변경`
+              : `${(unitPrice * quantity).toLocaleString()}원 담기`)}
         </Button>
       </SheetContent>
     </Sheet>

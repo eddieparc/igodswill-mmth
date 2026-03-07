@@ -26,17 +26,20 @@ export function OrderSummary({ orders }: OrderSummaryProps) {
     }
   }
 
+  const totalQuantity = orders.reduce((sum, o) => sum + o.quantity, 0);
   const totalAmount = orders.reduce(
     (sum, o) => sum + o.unitPrice * o.quantity,
     0
   );
-
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="font-bold">메뉴별 수량</h3>
+        <h3 className="font-bold">
+          메뉴별 수량
+          <span className="ml-1.5 text-sm font-semibold text-primary">총 {totalQuantity}개</span>
+        </h3>
         <span className="text-sm font-medium text-amber-700">
-          총 {totalAmount.toLocaleString()}원
+          {totalAmount.toLocaleString()}원
         </span>
       </div>
       <div className="space-y-1">
