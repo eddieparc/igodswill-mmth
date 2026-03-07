@@ -315,6 +315,17 @@ export default function Home() {
           </div>
         )}
 
+        <a
+          href="https://maeil1dok.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-10 flex items-center justify-center gap-1.5 rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-zinc-500 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100/80 transition-all hover:bg-zinc-50 hover:shadow-md hover:text-zinc-700 active:scale-[0.98]"
+        >
+          <span className="text-lg">📖</span>
+          성경통독도 해보실래요?
+          <ChevronRight className="h-4 w-4 text-zinc-300" />
+        </a>
+
         <div className="mt-8 flex flex-col items-center gap-1.5">
           <p className="text-xs text-zinc-400">
             만든사람 LIKE{" "}
