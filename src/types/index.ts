@@ -15,6 +15,7 @@ export interface MenuItem {
   hasIce: boolean;
   isFood: boolean; // true면 온도/사이즈 선택 없음
   availableOptions?: string[]; // 사용 가능한 옵션 타입 목록
+  imageUrl?: string; // 상품 이미지 URL
 }
 
 export interface MenuCategory {

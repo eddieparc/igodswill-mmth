@@ -29,6 +29,7 @@ interface ApiItem {
   itemCode: string;
   itemName: string;
   salePrice: number | string;
+  sImg?: string;
 }
 
 interface ApiOptionGroup {
@@ -50,6 +51,7 @@ interface GroupedItem {
   hasIce: boolean;
   isFood: boolean;
   firstItemCode: string;
+  imageUrl?: string;
 }
 
 const API_URL = "https://www.happyorder.co.kr/api";
@@ -58,6 +60,7 @@ const STORE_CODE = "0020507";
 const ORDER_TYPE = "D";
 const ORDER_DETAIL = "O";
 const SAMPLE_ITEM_CODE = "PC0531672076";
+const IMAGE_BASE_URL = "https://file.happyorder.co.kr/image/prod";
 
 const SKIP_CATEGORIES = new Set(["NEW", "추천제품"]);
 
@@ -228,6 +231,7 @@ function buildMenuData(categories: ApiCategory[]): Array<{
     hasHot: boolean;
     hasIce: boolean;
     isFood: boolean;
+      imageUrl?: string;
   }>;
 }> {
   const output: Array<{
@@ -242,6 +246,7 @@ function buildMenuData(categories: ApiCategory[]): Array<{
       hasHot: boolean;
       hasIce: boolean;
       isFood: boolean;
+      imageUrl?: string;
     }>;
   }> = [];
 
@@ -284,6 +289,7 @@ function buildMenuData(categories: ApiCategory[]): Array<{
           hasIce: parsed.hasIce,
           isFood,
           firstItemCode: item.itemCode,
+          imageUrl: item.sImg ? `${IMAGE_BASE_URL}${item.sImg}` : undefined,
         });
 
         continue;
@@ -302,6 +308,7 @@ function buildMenuData(categories: ApiCategory[]): Array<{
       hasHot: groupedItem.isFood ? false : groupedItem.hasHot,
       hasIce: groupedItem.isFood ? false : groupedItem.hasIce,
       isFood: groupedItem.isFood,
+      ...(groupedItem.imageUrl ? { imageUrl: groupedItem.imageUrl } : {}),
     }));
 
     if (items.length === 0) {
@@ -467,6 +474,7 @@ function generateMenuFileText(
       hasHot: boolean;
       hasIce: boolean;
       isFood: boolean;
+      imageUrl?: string;
     }>;
   }>,
 ): string {
@@ -485,6 +493,7 @@ function generateMenuFileText(
         `        hasHot: ${item.hasHot},`,
         `        hasIce: ${item.hasIce},`,
         `        isFood: ${item.isFood},`,
+        ...(item.imageUrl ? [`        imageUrl: ${q(item.imageUrl)},`] : []),
         "      },",
       ].join("\n");
     });
