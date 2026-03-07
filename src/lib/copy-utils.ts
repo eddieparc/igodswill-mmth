@@ -51,8 +51,15 @@ export function formatFullOrder(
   );
 
   if (settlement.subsidy > 0) {
+    const subsidyMode = session.subsidyMode ?? "total";
+    if (subsidyMode === "perPerson" && settlement.participantCount > 0) {
+      lines.push(
+        `교회 지원금: ${session.subsidy.toLocaleString()}원 × ${settlement.participantCount}명 = ${settlement.subsidy.toLocaleString()}원`
+      );
+    } else {
+      lines.push(`교회 지원금: ${settlement.subsidy.toLocaleString()}원`);
+    }
     lines.push(
-      `교회 지원금: ${settlement.subsidy.toLocaleString()}원`,
       `자부담 총액: ${settlement.selfPayTotal.toLocaleString()}원`,
       `1인당 자부담: ${settlement.perPersonSelfPay.toLocaleString()}원`
     );
@@ -79,6 +86,8 @@ function formatOrderLabel(order: OrderItem): string {
   const parts = [order.menuName];
   if (order.temperature) parts.push(order.temperature);
   if (order.size) parts.push(order.size);
+  const optionLabels = (order.options ?? []).map((o) => o.label).join(", ");
+  if (optionLabels) parts.push(`(${optionLabels})`);
   return parts.join(" ");
 }
 

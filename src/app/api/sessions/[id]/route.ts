@@ -38,6 +38,9 @@ export async function PATCH(
   if (body.splitMode === "equal" || body.splitMode === "proportional") {
     updateData.splitMode = body.splitMode;
   }
+  if (body.subsidyMode === "total" || body.subsidyMode === "perPerson") {
+    updateData.subsidyMode = body.subsidyMode;
+  }
 
   const [updated] = await db
     .update(sessions)

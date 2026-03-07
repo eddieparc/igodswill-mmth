@@ -53,6 +53,7 @@ export interface SessionData {
   title: string;
   creatorName: string;
   subsidy: number;
+  subsidyMode: "total" | "perPerson";
   splitMode: "equal" | "proportional";
   isClosed: boolean;
   createdAt: string;
@@ -84,6 +85,7 @@ export interface UpdateSessionRequest {
   isClosed?: boolean;
   subsidy?: number;
   splitMode?: "equal" | "proportional";
+  subsidyMode?: "total" | "perPerson";
 }
 
 // ===== Settlement Types =====

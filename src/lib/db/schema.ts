@@ -14,6 +14,7 @@ export const sessions = pgTable("sessions", {
   creatorName: text("creator_name").notNull(),
   subsidy: integer("subsidy").default(0).notNull(),
   splitMode: text("split_mode").default("equal").notNull(), // 'equal' | 'proportional'
+  subsidyMode: text("subsidy_mode").default("total").notNull(), // 'total' | 'perPerson'
   isClosed: boolean("is_closed").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });

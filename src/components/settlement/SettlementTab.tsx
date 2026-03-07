@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import type { SessionData, OrderItem, UpdateSessionRequest, SettlementSummary } from "@/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,32 @@ interface SettlementTabProps {
 }
 
 export function SettlementTab({ session, orders, onUpdateSession }: SettlementTabProps) {
+  // 로컬 입력 상태 (타이핑 중 SWR 폴링에 의한 값 리셋 방지)
+  const [localSubsidy, setLocalSubsidy] = useState(String(session.subsidy || ""));
+  const [isFocused, setIsFocused] = useState(false);
+
+  // SWR 외부 변경 반영 (입력 중이 아닐 때만)
+  useEffect(() => {
+    if (!isFocused) {
+      setLocalSubsidy(String(session.subsidy || ""));
+    }
+  }, [session.subsidy, isFocused]);
+
+  const subsidyMode = session.subsidyMode ?? "total";
+  const participantCount = new Set(orders.map((o) => o.personName)).size;
+
   const settlement = useMemo((): SettlementSummary => {
     const totalAmount = orders.reduce(
       (sum, o) => sum + o.unitPrice * o.quantity,
       0
     );
-    const subsidy = session.subsidy;
-    const selfPayTotal = Math.max(0, totalAmount - subsidy);
+
+    // 인당 모드: 지원금 = 입력값 × 참여인원
+    const totalSubsidy =
+      subsidyMode === "perPerson"
+        ? session.subsidy * participantCount
+        : session.subsidy;
+    const selfPayTotal = Math.max(0, totalAmount - totalSubsidy);
 
     // 사람별 그룹
     const personMap = new Map<string, OrderItem[]>();
@@ -30,7 +49,6 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
       personMap.set(order.personName, list);
     }
 
-    const participantCount = personMap.size;
     const perPersonSelfPay =
       participantCount > 0 ? Math.ceil(selfPayTotal / participantCount) : 0;
 
@@ -50,13 +68,27 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
 
     return {
       totalAmount,
-      subsidy,
+      subsidy: totalSubsidy,
       selfPayTotal,
       perPersonSelfPay,
       participantCount,
       persons,
     };
-  }, [orders, session.subsidy, session.splitMode]);
+  }, [orders, session.subsidy, session.splitMode, subsidyMode, participantCount]);
+
+  const handleSubsidyBlur = () => {
+    setIsFocused(false);
+    const value = Number(localSubsidy) || 0;
+    if (value !== session.subsidy) {
+      onUpdateSession({ subsidy: value });
+    }
+  };
+
+  const handleSubsidyKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      (e.target as HTMLInputElement).blur();
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4 pt-3">
@@ -75,16 +107,45 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
 
       {/* 교회 지원금 */}
       <div className="rounded-xl bg-white p-4 shadow-sm">
-        <label className="mb-2 block text-sm font-medium">교회 지원금</label>
+        <div className="mb-2 flex items-center justify-between">
+          <label className="text-sm font-medium">교회 지원금</label>
+          <div className="flex gap-1">
+            <Button
+              variant={subsidyMode === "total" ? "default" : "outline"}
+              size="sm"
+              className="h-7 px-2 text-xs"
+              onClick={() => onUpdateSession({ subsidyMode: "total" })}
+            >
+              총액
+            </Button>
+            <Button
+              variant={subsidyMode === "perPerson" ? "default" : "outline"}
+              size="sm"
+              className="h-7 px-2 text-xs"
+              onClick={() => onUpdateSession({ subsidyMode: "perPerson" })}
+            >
+              인당
+            </Button>
+          </div>
+        </div>
         <Input
           type="number"
-          value={session.subsidy || ""}
-          onChange={(e) =>
-            onUpdateSession({ subsidy: Number(e.target.value) || 0 })
-          }
+          value={localSubsidy}
+          onChange={(e) => setLocalSubsidy(e.target.value)}
+          onFocus={() => setIsFocused(true)}
+          onBlur={handleSubsidyBlur}
+          onKeyDown={handleSubsidyKeyDown}
           placeholder="0"
           className="text-right text-lg"
         />
+        {subsidyMode === "perPerson" && participantCount > 0 && (
+          <p className="mt-1 text-right text-xs text-muted-foreground">
+            {participantCount}명 × {(Number(localSubsidy) || 0).toLocaleString()}원 ={" "}
+            <span className="font-medium text-amber-700">
+              {(participantCount * (Number(localSubsidy) || 0)).toLocaleString()}원
+            </span>
+          </p>
+        )}
       </div>
 
       {/* 정산 방식 */}
