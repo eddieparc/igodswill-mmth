@@ -323,10 +323,12 @@ export default function SessionPage({
         </TabsContent>
       </Tabs>
 
-      <MyOrderBar
-        orders={myOrders}
-        onViewOrders={() => setActiveTab("orders")}
-      />
+      {activeTab !== "orders" && (
+        <MyOrderBar
+          orders={myOrders}
+          onViewOrders={() => setActiveTab("orders")}
+        />
+      )}
 
       {/* 주문 수정 OptionSheet */}
       {editingOrder && (() => {

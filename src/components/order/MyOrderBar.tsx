@@ -22,8 +22,8 @@ export function MyOrderBar({ orders, onViewOrders }: MyOrderBarProps) {
         onClick={onViewOrders}
         className="pointer-events-auto flex w-full max-w-md items-center justify-between rounded-full bg-zinc-900/95 px-6 py-4 text-white shadow-2xl backdrop-blur-md transition-all hover:scale-[1.02] active:scale-[0.98] active:bg-zinc-900"
       >
-        <span className="font-medium">
-          🛒 내 주문: {totalQty}개
+        <span>
+          <span className="font-bold">내 주문</span> {totalQty}개
         </span>
         <span className="font-bold text-lg">{totalPrice.toLocaleString()}원 →</span>
       </button>

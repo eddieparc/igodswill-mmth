@@ -131,7 +131,7 @@ export function SessionHeader({
             className="flex items-center gap-1.5 rounded-lg -ml-1 px-1 py-0.5 transition-colors hover:bg-zinc-50 active:bg-zinc-100"
           >
             <span className="text-base leading-none">{cafe?.emoji ?? "☕"}</span>
-            <span className="text-[13px] font-bold tracking-tight text-zinc-300">
+            <span className="text-[13px] font-bold tracking-tight text-zinc-400">
               {cafe?.displayName ?? "카페"}에서 함께 주문
             </span>
           </button>
