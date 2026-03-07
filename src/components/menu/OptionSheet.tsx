@@ -114,7 +114,7 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
     <Sheet open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
       <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-3xl px-6 pb-8 pt-6">
         {/* Scrollable area: header + options */}
-        <div className="relative min-h-0">
+        <div className="min-h-0">
           <div
             ref={scrollRef}
             className="overflow-y-auto overscroll-contain max-h-[calc(85dvh-180px)]"
@@ -211,12 +211,12 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
               </div>
             )}
           </div>
-        </div>
 
           {/* Bottom scroll fade */}
           {showBottomFade && (
-            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white to-transparent" />
+            <div className="pointer-events-none sticky bottom-0 -mt-8 h-8 bg-gradient-to-t from-white to-transparent" />
           )}
+          </div>
         </div>
 
         {/* 수량 선택 */}
