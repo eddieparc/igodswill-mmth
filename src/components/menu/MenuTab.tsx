@@ -46,6 +46,11 @@ export function MenuTab({ onAddOrder, myName, isClosed, cafeId }: MenuTabProps) 
 
   return (
     <div className="flex flex-col gap-3 pt-3">
+      <div className="flex items-start gap-2 rounded-xl bg-amber-50/60 px-3 py-2.5 text-[11px] leading-relaxed text-amber-700/80">
+        <span className="mt-px">ℹ️</span>
+        <span>메뉴와 가격은 참고용이며 실제와 다를 수 있습니다</span>
+      </div>
+
       <MenuSearch value={searchQuery} onChange={setSearchQuery} />
 
       {!searchQuery && (

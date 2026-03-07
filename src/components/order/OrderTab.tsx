@@ -1,17 +1,28 @@
 "use client";
 
-import type { OrderItem } from "@/types";
+import { useMemo } from "react";
+import type { SessionData, OrderItem } from "@/types";
 import { OrderSummary } from "./OrderSummary";
 import { OrderByPerson } from "./OrderByPerson";
 import { Separator } from "@/components/ui/separator";
+import { CopyButton } from "@/components/settlement/CopyButton";
+import { calculateSettlement } from "@/lib/settlement";
+import { getCafe } from "@/lib/cafes/registry";
 
 interface OrderTabProps {
+  session: SessionData;
   orders: OrderItem[];
   myName: string;
+  cafeId: string;
   onDelete: (orderId: number) => void;
 }
 
-export function OrderTab({ orders, myName, onDelete }: OrderTabProps) {
+export function OrderTab({ session, orders, myName, cafeId, onDelete }: OrderTabProps) {
+  const settlement = useMemo(
+    () => calculateSettlement(session, orders),
+    [session.subsidy, session.splitMode, session.subsidyMode, orders]
+  );
+
   if (orders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -29,6 +40,13 @@ export function OrderTab({ orders, myName, onDelete }: OrderTabProps) {
       <OrderSummary orders={orders} />
       <Separator />
       <OrderByPerson orders={orders} myName={myName} onDelete={onDelete} />
+      <Separator />
+      <CopyButton
+        session={session}
+        orders={orders}
+        settlement={settlement}
+        cafeName={getCafe(cafeId)?.displayName ?? "주문서"}
+      />
     </div>
   );
 }
