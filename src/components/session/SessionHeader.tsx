@@ -17,6 +17,7 @@ import {
   Pencil,
   MessageCircleMore,
   ChevronLeft,
+  LogOut,
 } from "lucide-react";
 
 interface SessionHeaderProps {

@@ -71,7 +71,7 @@ export async function GET(
   return NextResponse.json({ name: participant?.name ?? null });
 }
 
-// DELETE: 주문방 나가기 (참여자 본인만 가능)
+// DELETE: 주문방 나가기 (본인) 또는 내보내기 (주문장)
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -79,20 +79,41 @@ export async function DELETE(
   const { id } = await params;
   const { searchParams } = new URL(request.url);
   const userToken = searchParams.get("userToken");
+  const creatorToken = searchParams.get("creatorToken");
   const name = searchParams.get("name");
 
-  if (!name || !userToken) {
-    return NextResponse.json({ error: "name과 userToken은 필수입니다" }, { status: 400 });
+  if (!name) {
+    return NextResponse.json({ error: "name은 필수입니다" }, { status: 400 });
   }
 
-  // 본인 확인: userToken이 일치하는 참여자인지 검증
-  const participant = await db.query.participants.findFirst({
-    where: (p, { and, eq }) =>
-      and(eq(p.sessionId, id), eq(p.name, name), eq(p.userToken, userToken)),
-  });
+  // 주문장이 내보내기하는 경우: creatorToken 검증
+  if (creatorToken) {
+    const session = await db.query.sessions.findFirst({
+      where: eq(sessions.id, id),
+    });
 
-  if (!participant) {
-    return NextResponse.json({ error: "본인의 참여 기록만 삭제할 수 있습니다" }, { status: 403 });
+    if (!session || session.creatorToken !== creatorToken) {
+      return NextResponse.json({ error: "권한이 없습니다" }, { status: 403 });
+    }
+
+    // 주문장 본인은 내보낼 수 없음
+    if (name === session.creatorName) {
+      return NextResponse.json({ error: "주문장은 내보낼 수 없습니다" }, { status: 400 });
+    }
+  } else {
+    // 본인이 나가는 경우: userToken 검증
+    if (!userToken) {
+      return NextResponse.json({ error: "userToken 또는 creatorToken이 필요합니다" }, { status: 400 });
+    }
+
+    const participant = await db.query.participants.findFirst({
+      where: (p, { and, eq }) =>
+        and(eq(p.sessionId, id), eq(p.name, name), eq(p.userToken, userToken)),
+    });
+
+    if (!participant) {
+      return NextResponse.json({ error: "본인의 참여 기록만 삭제할 수 있습니다" }, { status: 403 });
+    }
   }
 
   // 참여자의 주문도 함께 삭제

@@ -145,6 +145,8 @@ export default function SessionPage({
       const data = await res.json();
       throw new Error(data.error || "삭제 실패");
     }
+    removeMyName(sessionId);
+    removeRecentSession(sessionId);
   };
 
   const handleLeave = async () => {
@@ -160,6 +162,22 @@ export default function SessionPage({
     removeMyName(sessionId);
     removeRecentSession(sessionId);
     setMyName(null);
+    mutate();
+  };
+
+  const handleKickParticipant = async (name: string) => {
+    const creatorToken = getCreatorToken(sessionId);
+    if (!creatorToken) return;
+    const res = await fetch(
+      `/api/sessions/${sessionId}/participants?name=${encodeURIComponent(name)}&creatorToken=${encodeURIComponent(creatorToken)}`,
+      { method: "DELETE" }
+    );
+    if (!res.ok) {
+      const data = await res.json();
+      toast(data.error || "내보내기 실패", "error");
+      return;
+    }
+    toast(`${name}님을 내보냈습니다`);
     mutate();
   };
 
@@ -329,7 +347,7 @@ export default function SessionPage({
         </TabsContent>
 
         <TabsContent value="orders" className="flex-1 px-4 pb-24">
-          <OrderTab session={session} orders={session.orders} participants={session.participants} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} onCopyOrder={handleCopyOrder} onEditOrder={handleEditOrder} onChangeName={handleChangeName} onTogglePass={handleTogglePass} isClosed={session.isClosed} />
+          <OrderTab session={session} orders={session.orders} participants={session.participants} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} onCopyOrder={handleCopyOrder} onEditOrder={handleEditOrder} onChangeName={handleChangeName} onTogglePass={handleTogglePass} onKick={handleKickParticipant} isCreator={isCreator} isClosed={session.isClosed} />
         </TabsContent>
 
         <TabsContent value="settlement" className="flex-1 px-4 pb-24">

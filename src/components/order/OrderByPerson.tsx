@@ -5,7 +5,7 @@ import type { OrderItem, ParticipantData } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
-import { Copy, Pencil } from "lucide-react";
+import { Copy, Pencil, LogOut } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -59,14 +59,17 @@ interface OrderByPersonProps {
   onEditOrder: (order: OrderItem, mergedOrderIds?: number[]) => void;
   onChangeName: (newName: string) => Promise<void>;
   onTogglePass: (isPass: boolean) => void;
+  onKick: (name: string) => Promise<void>;
+  isCreator: boolean;
   isClosed: boolean;
 }
 
-export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOrder, onEditOrder, onChangeName, onTogglePass, isClosed }: OrderByPersonProps) {
+export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOrder, onEditOrder, onChangeName, onTogglePass, onKick, isCreator, isClosed }: OrderByPersonProps) {
   const { toast } = useToast();
   const [pendingDeleteOrder, setPendingDeleteOrder] = useState<OrderItem | null>(null);
   const [showNameDialog, setShowNameDialog] = useState(false);
   const [newName, setNewName] = useState("");
+  const [pendingKickName, setPendingKickName] = useState<string | null>(null);
 
   // 사람별 그룹핑
   const byPerson = new Map<string, OrderItem[]>();
@@ -124,9 +127,20 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                     )}
                     {isMe && <NameEditButton />}
                   </div>
-                  <span className="font-bold text-primary">
-                    {personTotal.toLocaleString()}원
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-primary">
+                      {personTotal.toLocaleString()}원
+                    </span>
+                    {isCreator && !isMe && (
+                      <button
+                        onClick={() => setPendingKickName(name)}
+                        className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-400"
+                        aria-label="내보내기"
+                      >
+                        <LogOut className="size-3" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="space-y-2">
                   {mergePersonOrders(personOrders).map((group) => {
@@ -173,6 +187,7 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                                       otherIds.length > 0 ? otherIds : undefined
                                     );
                                   }}
+                                >
                                   수정
                                 </Button>
                               )}
@@ -237,6 +252,15 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                       >
                         {p.isPass ? "취소" : "안 마실래요"}
                       </Button>
+                    )}
+                    {isCreator && !isMe && (
+                      <button
+                        onClick={() => setPendingKickName(p.name)}
+                        className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-400"
+                        aria-label="내보내기"
+                      >
+                        <LogOut className="size-3" />
+                      </button>
                     )}
                   </div>
                 </div>
@@ -310,6 +334,38 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Kick Confirmation Dialog */}
+      <Dialog open={!!pendingKickName} onOpenChange={(open) => { if (!open) setPendingKickName(null); }}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>내보내기</DialogTitle>
+            <DialogDescription>
+              {pendingKickName && (
+                <>
+                  <strong>{pendingKickName}</strong>님을 정말 내보내시겠습니까?<br />해당 참여자의 주문도 함께 삭제됩니다.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>
+              취소
+            </DialogClose>
+            <Button
+              variant="destructive"
+              onClick={async () => {
+                if (pendingKickName) {
+                  await onKick(pendingKickName);
+                  setPendingKickName(null);
+                }
+              }}
+            >
+              내보내기
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
