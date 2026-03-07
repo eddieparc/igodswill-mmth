@@ -69,25 +69,24 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
 
   return (
     <Sheet open onOpenChange={() => onClose()}>
-      <SheetContent side="bottom" className="rounded-t-2xl">
-        <SheetHeader>
-          <SheetTitle>{item.name}</SheetTitle>
+      <SheetContent side="bottom" className="rounded-t-3xl px-6 py-8">
+        <SheetHeader className="mb-4 text-left">
+          <SheetTitle className="text-2xl font-bold text-zinc-900">{item.name}</SheetTitle>
         </SheetHeader>
 
-        <div className="flex flex-col gap-4 py-4">
+        <div className="flex flex-col gap-6 py-2 pb-6">
           {/* 온도 선택 */}
           {!item.isFood && (item.hasHot || item.hasIce) && (
             <div>
-              <p className="mb-2 text-sm font-medium">온도</p>
+              <p className="mb-3 text-sm font-bold text-zinc-900">온도</p>
               <div className="flex gap-2">
                 {item.hasHot && (
                   <button
                     onClick={() => setTemperature("HOT")}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                      temperature === "HOT"
-                        ? "bg-red-500 text-white"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
+                    className={`rounded-full px-5 py-2.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${temperature === "HOT"
+                        ? "bg-red-500 text-white shadow-md shadow-red-500/20"
+                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                      }`}
                   >
                     🔥 HOT
                   </button>
@@ -95,11 +94,10 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
                 {item.hasIce && (
                   <button
                     onClick={() => setTemperature("ICE")}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                      temperature === "ICE"
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
+                    className={`rounded-full px-5 py-2.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${temperature === "ICE"
+                        ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
+                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                      }`}
                   >
                     🧊 ICE
                   </button>
@@ -111,20 +109,19 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
           {/* 사이즈 선택 */}
           {!item.isFood && sizes.length > 1 && (
             <div>
-              <p className="mb-2 text-sm font-medium">사이즈</p>
+              <p className="mb-3 text-sm font-bold text-zinc-900">사이즈</p>
               <div className="flex gap-2">
                 {sizes.map((s) => (
                   <button
                     key={s}
                     onClick={() => setSize(s)}
-                    className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
-                      size === s
-                        ? "bg-amber-600 text-white"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
+                    className={`flex-1 rounded-2xl py-3.5 text-sm font-bold transition-all hover:scale-[0.98] active:scale-95 ${size === s
+                        ? "bg-primary text-white shadow-md shadow-primary/20"
+                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                      }`}
                   >
-                    {s}
-                    <span className="ml-1 text-xs opacity-75">
+                    {s === "S" ? "Small " : s === "M" ? "Medium " : "Large "}
+                    <span className="ml-1 text-[11px] opacity-80">
                       {item.prices[s]?.toLocaleString()}원
                     </span>
                   </button>
@@ -136,17 +133,16 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
           {/* 추가 옵션 */}
           {!item.isFood && (
             <div>
-              <p className="mb-2 text-sm font-medium">추가 옵션</p>
+              <p className="mb-3 text-sm font-bold text-zinc-900">추가 옵션</p>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(ADDON_OPTIONS).map(([key, opt]) => (
                   <button
                     key={key}
                     onClick={() => toggleAddon(key)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                      selectedAddons.has(key)
-                        ? "bg-amber-600 text-white"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
+                    className={`rounded-full px-4 py-2 text-xs font-bold transition-all hover:scale-[0.98] active:scale-95 ${selectedAddons.has(key)
+                        ? "bg-zinc-900 text-white shadow-md"
+                        : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100"
+                      }`}
                   >
                     {opt.label} +{opt.price.toLocaleString()}
                   </button>
@@ -158,7 +154,7 @@ export function OptionSheet({ item, myName, onClose, onAdd }: OptionSheetProps) 
           {/* 담기 버튼 */}
           <Button
             size="lg"
-            className="mt-2 w-full"
+            className="mt-4 h-14 w-full rounded-2xl bg-primary text-lg font-bold text-white shadow-xl shadow-primary/30 transition-all hover:bg-orange-600 active:scale-[0.98]"
             onClick={handleAdd}
             disabled={isAdding}
           >
