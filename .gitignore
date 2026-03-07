@@ -43,3 +43,9 @@ next-env.d.ts
 # playwright cli artifacts
 .playwright-cli/
 .env*.local
+
+# logs
+logs/
+
+# raw scraped/synced data
+mammoth_complete.json
