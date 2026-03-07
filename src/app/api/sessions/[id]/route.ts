@@ -1,0 +1,71 @@
+import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { sessions, orders } from "@/lib/db/schema";
+
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+
+  const session = await db.query.sessions.findFirst({
+    where: eq(sessions.id, id),
+  });
+
+  if (!session) {
+    return NextResponse.json({ error: "세션을 찾을 수 없습니다" }, { status: 404 });
+  }
+
+  const sessionOrders = await db.query.orders.findMany({
+    where: eq(orders.sessionId, id),
+    orderBy: (orders, { asc }) => [asc(orders.createdAt)],
+  });
+
+  return NextResponse.json({ ...session, orders: sessionOrders });
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const body = await request.json();
+
+  const updateData: Record<string, unknown> = {};
+  if (typeof body.isClosed === "boolean") updateData.isClosed = body.isClosed;
+  if (typeof body.subsidy === "number") updateData.subsidy = body.subsidy;
+  if (body.splitMode === "equal" || body.splitMode === "proportional") {
+    updateData.splitMode = body.splitMode;
+  }
+
+  const [updated] = await db
+    .update(sessions)
+    .set(updateData)
+    .where(eq(sessions.id, id))
+    .returning();
+
+  if (!updated) {
+    return NextResponse.json({ error: "세션을 찾을 수 없습니다" }, { status: 404 });
+  }
+
+  return NextResponse.json(updated);
+}
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+
+  const [deleted] = await db
+    .delete(sessions)
+    .where(eq(sessions.id, id))
+    .returning();
+
+  if (!deleted) {
+    return NextResponse.json({ error: "세션을 찾을 수 없습니다" }, { status: 404 });
+  }
+
+  return NextResponse.json({ success: true });
+}
