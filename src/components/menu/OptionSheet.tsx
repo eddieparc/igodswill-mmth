@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import type { MenuItem, CreateOrderRequest, OrderOption, OrderItem } from "@/types";
 import type { AddonOptions } from "@/lib/cafes/types";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,28 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
   );
   const [isAdding, setIsAdding] = useState(false);
   const [quantity, setQuantity] = useState(editOrder?.quantity ?? 1);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showBottomFade, setShowBottomFade] = useState(false);
+
+  const checkScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setShowBottomFade(el.scrollHeight - el.scrollTop - el.clientHeight > 8);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    // Delay check to allow sheet animation to complete
+    const timer = setTimeout(checkScroll, 150);
+    const el = scrollRef.current;
+    el?.addEventListener("scroll", checkScroll, { passive: true });
+    window.addEventListener("resize", checkScroll);
+    return () => {
+      clearTimeout(timer);
+      el?.removeEventListener("scroll", checkScroll);
+      window.removeEventListener("resize", checkScroll);
+    };
+  }, [open, checkScroll]);
 
   const toggleAddon = (key: string) => {
     setSelectedAddons((prev) => {
@@ -92,7 +114,11 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
     <Sheet open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
       <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-3xl px-6 pb-8 pt-6">
         {/* Scrollable area: header + options */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="relative min-h-0 flex-1">
+          <div
+            ref={scrollRef}
+            className="overflow-y-auto overscroll-contain max-h-[calc(85dvh-180px)]"
+          >
           <SheetHeader className="mb-4 text-left">
             {item.imageUrl && (
               <div className="relative mx-auto mb-4 h-32 w-32 overflow-hidden rounded-2xl bg-zinc-50">
@@ -185,6 +211,12 @@ export function OptionSheet({ item, myName, addonOptions, open, onClose, onAdd, 
               </div>
             )}
           </div>
+        </div>
+
+          {/* Bottom scroll fade */}
+          {showBottomFade && (
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white to-transparent" />
+          )}
         </div>
 
         {/* 수량 선택 */}
