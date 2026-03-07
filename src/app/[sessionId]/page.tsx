@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useEffect } from "react";
+import { use, useState, useEffect, useRef } from "react";
 import { useSession } from "@/hooks/useSession";
 import { useOrders } from "@/hooks/useOrders";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,6 +10,7 @@ import { MenuTab } from "@/components/menu/MenuTab";
 import { OrderTab } from "@/components/order/OrderTab";
 import { SettlementTab } from "@/components/settlement/SettlementTab";
 import { MyOrderBar } from "@/components/order/MyOrderBar";
+import { useToast } from "@/components/ui/toast";
 
 export default function SessionPage({
   params,
@@ -20,19 +21,35 @@ export default function SessionPage({
   const { session, isLoading, isError, mutate, updateSession, deleteSession } =
     useSession(sessionId);
   const { addOrder, deleteOrder } = useOrders(sessionId, () => mutate());
+  const { toast } = useToast();
 
   const [myName, setMyName] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("menu");
+  const knownParticipantsRef = useRef<Set<string>>(new Set());
 
-  // localStorage에서 이름 복원
+  // localStorage에서 이름 복원 + 서버 참여자 등록 (반복 방문 시 upsert)
   useEffect(() => {
     const stored = localStorage.getItem(`mmth-name-${sessionId}`);
-    if (stored) setMyName(stored);
+    if (stored) {
+      setMyName(stored);
+      fetch(`/api/sessions/${sessionId}/participants`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: stored }),
+      });
+    }
   }, [sessionId]);
 
-  const handleJoin = (name: string) => {
+  const handleJoin = async (name: string) => {
     localStorage.setItem(`mmth-name-${sessionId}`, name);
     setMyName(name);
+    // 서버에 참여자 등록
+    await fetch(`/api/sessions/${sessionId}/participants`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    mutate();
   };
 
   const handleChangeName = async (newName: string) => {
@@ -46,6 +63,26 @@ export default function SessionPage({
     setMyName(newName.trim());
     mutate();
   };
+
+  // 새 참여자 감지 → 토스트
+  useEffect(() => {
+    if (!session || !myName) return;
+    const currentNames = new Set(session.participants.map((p) => p.name));
+    const prev = knownParticipantsRef.current;
+
+    // 초기 로드 시에는 토스트 없이 세팅만
+    if (prev.size === 0) {
+      knownParticipantsRef.current = currentNames;
+      return;
+    }
+
+    for (const name of currentNames) {
+      if (!prev.has(name) && name !== myName) {
+        toast(`${name}님이 참여했습니다`);
+      }
+    }
+    knownParticipantsRef.current = currentNames;
+  }, [session?.participants, myName, toast]);
 
   if (isLoading) {
     return (
@@ -131,7 +168,7 @@ export default function SessionPage({
         </TabsContent>
 
         <TabsContent value="orders" className="flex-1 px-4 pb-24">
-          <OrderTab session={session} orders={session.orders} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} />
+          <OrderTab session={session} orders={session.orders} participants={session.participants} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} />
         </TabsContent>
 
         <TabsContent value="settlement" className="flex-1 px-4 pb-24">

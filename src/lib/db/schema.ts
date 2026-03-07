@@ -6,6 +6,7 @@ import {
   serial,
   timestamp,
   jsonb,
+  unique,
 } from "drizzle-orm/pg-core";
 
 export const sessions = pgTable("sessions", {
@@ -41,3 +42,18 @@ export type Session = typeof sessions.$inferSelect;
 export type NewSession = typeof sessions.$inferInsert;
 export type Order = typeof orders.$inferSelect;
 export type NewOrder = typeof orders.$inferInsert;
+
+// Participants (joined but may not have ordered yet)
+export const participants = pgTable("participants", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id")
+    .references(() => sessions.id, { onDelete: "cascade" })
+    .notNull(),
+  name: text("name").notNull(),
+  joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  unique().on(t.sessionId, t.name),
+]);
+
+export type Participant = typeof participants.$inferSelect;
+export type NewParticipant = typeof participants.$inferInsert;

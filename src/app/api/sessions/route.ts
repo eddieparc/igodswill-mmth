@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { nanoid } from "nanoid";
 import { db } from "@/lib/db";
-import { sessions } from "@/lib/db/schema";
+import { sessions, participants } from "@/lib/db/schema";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -20,6 +20,9 @@ export async function POST(request: Request) {
     .insert(sessions)
     .values({ id, title, creatorName, cafeId })
     .returning();
+
+  // 생성자를 자동으로 참여자에 추가
+  await db.insert(participants).values({ sessionId: id, name: creatorName });
 
   return NextResponse.json(session, { status: 201 });
 }
