@@ -360,7 +360,7 @@ export default function SessionPage({
         </TabsContent>
       </Tabs>
 
-      {activeTab !== "orders" && (
+      {activeTab === "menu" && (
         <MyOrderBar
           orders={myOrders}
           onViewOrders={() => setActiveTab("orders")}
