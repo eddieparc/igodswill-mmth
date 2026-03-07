@@ -1,0 +1,41 @@
+import {
+  pgTable,
+  text,
+  integer,
+  boolean,
+  serial,
+  timestamp,
+  jsonb,
+} from "drizzle-orm/pg-core";
+
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(), // nanoid
+  title: text("title").notNull(),
+  creatorName: text("creator_name").notNull(),
+  subsidy: integer("subsidy").default(0).notNull(),
+  splitMode: text("split_mode").default("equal").notNull(), // 'equal' | 'proportional'
+  isClosed: boolean("is_closed").default(false).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const orders = pgTable("orders", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id")
+    .references(() => sessions.id, { onDelete: "cascade" })
+    .notNull(),
+  personName: text("person_name").notNull(),
+  menuItemId: text("menu_item_id").notNull(),
+  menuName: text("menu_name").notNull(),
+  temperature: text("temperature"), // 'HOT' | 'ICE' | null
+  size: text("size"), // 'S' | 'M' | 'L' | null
+  options: jsonb("options").default([]).notNull(), // [{type, label, price}]
+  quantity: integer("quantity").default(1).notNull(),
+  unitPrice: integer("unit_price").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+// Type exports
+export type Session = typeof sessions.$inferSelect;
+export type NewSession = typeof sessions.$inferInsert;
+export type Order = typeof orders.$inferSelect;
+export type NewOrder = typeof orders.$inferInsert;
