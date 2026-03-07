@@ -42,3 +42,4 @@ next-env.d.ts
 
 # playwright cli artifacts
 .playwright-cli/
+.env*.local
