@@ -56,9 +56,6 @@ export default function Home() {
           <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900">
             매머드 같이주문
           </h1>
-          <p className="mt-2 text-sm font-medium text-zinc-500">
-            효령로점 · 단체주문 서비스
-          </p>
         </div>
 
         <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100">
@@ -106,6 +103,9 @@ export default function Home() {
             </Button>
           </form>
         </div>
+        <p className="mt-8 text-center text-xs text-zinc-400">
+          만든사람: LIKE 박지건
+        </p>
       </div>
     </div>
   );
