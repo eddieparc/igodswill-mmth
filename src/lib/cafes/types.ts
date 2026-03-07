@@ -8,6 +8,7 @@ export interface CafeProvider {
   branchName: string;
   displayName: string;
   emoji: string;
+  logo?: string;
   menu: MenuCategory[];
   addonOptions: AddonOptions;
 }

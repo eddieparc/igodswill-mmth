@@ -7,6 +7,7 @@ export const tomntomsSeoulgo: CafeProvider = {
   branchName: "서울고사거리점",
   displayName: "탐앤탐스 서울고사거리점",
   emoji: "🍞",
+  logo: "/images/logos/tomntoms.svg",
   menu: MENU_DATA,
   addonOptions: ADDON_OPTIONS,
 };

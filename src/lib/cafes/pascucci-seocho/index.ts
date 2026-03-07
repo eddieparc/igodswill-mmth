@@ -7,6 +7,7 @@ export const pascucciSeocho: CafeProvider = {
   branchName: "서초악기거리점",
   displayName: "파스쿠찌 서초악기거리점",
   emoji: "🇮🇹",
+  logo: "/images/logos/pascucci.webp",
   menu: MENU_DATA,
   addonOptions: ADDON_OPTIONS,
 };

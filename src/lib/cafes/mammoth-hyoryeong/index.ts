@@ -7,6 +7,7 @@ export const mammothHyoryeong: CafeProvider = {
   branchName: "서초효령로점",
   displayName: "매머드커피 서초효령로점",
   emoji: "🦣",
+  logo: "/images/logos/mammoth.png",
   menu: MENU_DATA,
   addonOptions: ADDON_OPTIONS,
 };
