@@ -125,7 +125,7 @@ export default function SessionPage({
 
   // 이름 입력 전이면 JoinModal
   if (!myName) {
-    return <JoinModal onJoin={handleJoin} sessionTitle={session.title} />;
+    return <JoinModal onJoin={handleJoin} sessionTitle={session.title} participantCount={session.participants.length} />;
   }
 
   const myOrders = session.orders.filter((o) => o.personName === myName);

@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, ArrowLeft } from "lucide-react";
 
 interface JoinModalProps {
   onJoin: (name: string) => void;
   sessionTitle: string;
+  participantCount: number;
 }
 
-export function JoinModal({ onJoin, sessionTitle }: JoinModalProps) {
+export function JoinModal({ onJoin, sessionTitle, participantCount }: JoinModalProps) {
   const [name, setName] = useState("");
 
   return (
@@ -23,7 +25,11 @@ export function JoinModal({ onJoin, sessionTitle }: JoinModalProps) {
           <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900">
             {sessionTitle}
           </h1>
-          <p className="mt-2 text-sm font-medium text-zinc-500">
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-500">
+            <Users className="size-3.5" />
+            <span>{participantCount}명 참여중</span>
+          </div>
+          <p className="mt-3 text-sm font-medium text-zinc-500">
             이름을 입력하고 주문에 참여하세요
           </p>
         </div>
@@ -59,6 +65,16 @@ export function JoinModal({ onJoin, sessionTitle }: JoinModalProps) {
               주문 참여하기
             </Button>
           </form>
+        </div>
+
+        <div className="mt-6 flex justify-center">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 active:bg-zinc-200"
+          >
+            <ArrowLeft className="size-4" />
+            메인으로
+          </Link>
         </div>
       </div>
     </div>
