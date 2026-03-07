@@ -1,0 +1,1097 @@
+{
+  "version": "2025-12-02",
+  "source": "menu-board-image",
+  "currency": "KRW",
+  "sizeLabels": [
+    "S",
+    "M",
+    "L"
+  ],
+  "addonOptions": {
+    "common": [
+      {
+        "id": "whipping",
+        "label": "휘핑 추가",
+        "price": 400,
+        "appliesToCategories": [
+          "coffee"
+        ]
+      },
+      {
+        "id": "shot",
+        "label": "샷 추가",
+        "price": 500,
+        "appliesToCategories": [
+          "coffee"
+        ]
+      },
+      {
+        "id": "lowFatMilk",
+        "label": "저지방 우유 변경",
+        "price": 400,
+        "appliesToCategories": [
+          "coffee"
+        ]
+      },
+      {
+        "id": "soyMilk",
+        "label": "두유 변경",
+        "price": 400,
+        "appliesToCategories": [
+          "coffee"
+        ]
+      },
+      {
+        "id": "almondBreeze",
+        "label": "아몬드브리즈 변경",
+        "price": 500,
+        "appliesToCategories": [
+          "coffee"
+        ]
+      },
+      {
+        "id": "oatside",
+        "label": "오트사이드 변경",
+        "price": 800,
+        "appliesToCategories": [
+          "coffee"
+        ]
+      }
+    ],
+    "coldbrew": [
+      {
+        "id": "coldbrewShot",
+        "label": "콜드브루샷 추가",
+        "price": 400,
+        "appliesToCategories": [
+          "coldbrew"
+        ]
+      },
+      {
+        "id": "decafColdbrewShot",
+        "label": "디카페인 콜드브루샷 추가",
+        "price": 400,
+        "appliesToCategories": [
+          "coldbrew"
+        ]
+      },
+      {
+        "id": "decafColdbrew",
+        "label": "디카페인 콜드브루 변경",
+        "price": 500,
+        "appliesToCategories": [
+          "coldbrew"
+        ]
+      },
+      {
+        "id": "sparklingWaterSwap",
+        "label": "탄산수 변경",
+        "price": 0,
+        "appliesToItemIds": [
+          "lemon-tonic-coldbrew",
+          "ade-family",
+          "zero-cherry-coke-ade",
+          "calamansi-ade",
+          "jangsu-omija-ade",
+          "blue-grape-ade"
+        ]
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "coffee",
+      "name": "커피",
+      "emoji": "☕",
+      "items": [
+        {
+          "id": "americano",
+          "name": "아메리카노",
+          "prices": {
+            "S": 1200,
+            "M": 1600,
+            "L": 3000
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "honey-coffee",
+          "name": "꿀커피",
+          "prices": {
+            "S": 1800,
+            "M": 2300,
+            "L": 3500
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "cafe-latte",
+          "name": "카페라떼",
+          "prices": {
+            "S": 2400,
+            "M": 2900,
+            "L": 4800
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "hazelnut-coffee",
+          "name": "헤이즐넛 커피",
+          "prices": {
+            "S": 2500,
+            "M": 3000
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "hazelnut-latte",
+          "name": "헤이즐넛 라떼",
+          "prices": {
+            "S": 3300,
+            "M": 3800
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "hazelnut-mocha",
+          "name": "헤이즐넛 모카",
+          "prices": {
+            "M": 4300
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "banana-sweet-coffee",
+          "name": "바나나 달달 커피",
+          "prices": {
+            "S": 2600,
+            "M": 3300
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "vietnamese-condensed-coffee",
+          "name": "베트남 연유 커피",
+          "prices": {
+            "S": 2600,
+            "M": 3300
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "honey-latte",
+          "name": "꿀 라떼",
+          "prices": {
+            "S": 2800,
+            "M": 3300,
+            "L": 5200
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "vanilla-latte",
+          "name": "바닐라 라떼",
+          "prices": {
+            "S": 2800,
+            "M": 3300,
+            "L": 5200
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "almond-latte",
+          "name": "아몬드 라떼",
+          "prices": {
+            "S": 2800,
+            "M": 3300,
+            "L": 5200
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "cafe-mocha",
+          "name": "카페모카",
+          "prices": {
+            "S": 3000,
+            "M": 3500,
+            "L": 5400
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "mix-coffee",
+          "name": "믹스 커피",
+          "prices": {
+            "M": 3000
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "salted-caramel-macchiato",
+          "name": "솔티드 카라멜 마키아토",
+          "prices": {
+            "S": 3500,
+            "M": 4000,
+            "L": 5900
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "ashotchu-peach-iced-tea",
+          "name": "아샷추 복숭아 아이스티",
+          "prices": {
+            "S": 3500,
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "einspanner-coffee",
+          "name": "아인슈페너 커피",
+          "prices": {
+            "S": 2800
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "einspanner-latte",
+          "name": "아인슈페너 라떼",
+          "prices": {
+            "S": 3800
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "vanilla-crumble-icecream-latte",
+          "name": "바닐라 크럼블 아이스크림 라떼",
+          "prices": {
+            "S": 4900
+          },
+          "temperature": [
+            "ICE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coldbrew",
+      "name": "콜드브루",
+      "emoji": "🧊",
+      "items": [
+        {
+          "id": "coldbrew",
+          "name": "콜드브루",
+          "prices": {
+            "S": 2200,
+            "M": 2800,
+            "L": 4000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "coldbrew-latte",
+          "name": "콜드브루 라떼",
+          "prices": {
+            "S": 3000,
+            "M": 3500,
+            "L": 5500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "dolce-coldbrew-latte",
+          "name": "돌체 콜드브루 라떼",
+          "prices": {
+            "S": 3300,
+            "M": 4000,
+            "L": 6000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "lemon-tonic-coldbrew",
+          "name": "레몬 토닉 콜드브루",
+          "prices": {
+            "M": 4000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "dalgona-coldbrew-latte",
+          "name": "달고나 콜드브루 라떼",
+          "prices": {
+            "M": 5000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noncoffee",
+      "name": "논커피",
+      "emoji": "🥛",
+      "items": [
+        {
+          "id": "chocolate-latte",
+          "name": "초코 라떼",
+          "prices": {
+            "S": 2600,
+            "M": 3400,
+            "L": 5000
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "sweet-potato-latte",
+          "name": "고구마 라떼",
+          "prices": {
+            "S": 2600,
+            "M": 3400,
+            "L": 5000
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "green-tea-latte",
+          "name": "그린티 라떼",
+          "prices": {
+            "S": 2600,
+            "M": 3400,
+            "L": 5000
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "toffee-nut-latte",
+          "name": "토피넛 라떼",
+          "prices": {
+            "S": 2600,
+            "M": 3400,
+            "L": 5000
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "grain-latte",
+          "name": "곡물 라떼",
+          "prices": {
+            "M": 3400
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "royal-milk-tea",
+          "name": "로얄 밀크티",
+          "prices": {
+            "M": 3500,
+            "L": 5100
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "almond-milk-tea",
+          "name": "아몬드 밀크티",
+          "prices": {
+            "M": 3700,
+            "L": 5300
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "dalgona-latte",
+          "name": "달고나 라떼",
+          "prices": {
+            "M": 4000,
+            "L": 5600
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "strawberry-latte",
+          "name": "딸기 라떼",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tea_ade",
+      "name": "티 & 에이드",
+      "emoji": "🍋",
+      "items": [
+        {
+          "id": "yuja-tea",
+          "name": "유자티",
+          "prices": {
+            "M": 3000,
+            "L": 4200
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "yuja-ade",
+          "name": "유자에이드",
+          "prices": {
+            "M": 3000,
+            "L": 4200
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "incredibull",
+          "name": "인크레드볼",
+          "prices": {
+            "M": 3000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "peach-iced-tea",
+          "name": "아이스티(복숭아)",
+          "prices": {
+            "M": 3000,
+            "L": 4000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "zero-peach-iced-tea",
+          "name": "아이스티(제로 복숭아)",
+          "prices": {
+            "M": 3000,
+            "L": 4000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "lemon-balm-mint-tea",
+          "name": "레몬밤 민트티",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "hibiscus-yuja-tea",
+          "name": "히비스커스 유자티",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "green-grape-ade",
+          "name": "청포도 에이드",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "hallabong-tea",
+          "name": "한라봉 티",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "hallabong-ade",
+          "name": "한라봉 에이드",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "grapefruit-tea",
+          "name": "자몽 티",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "grapefruit-ade",
+          "name": "자몽 에이드",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "cheonggyul-tea",
+          "name": "청귤 티",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "cheonggyul-ade",
+          "name": "청귤 에이드",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "blue-lemon-tea",
+          "name": "블루레몬 티",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "blue-lemon-ade",
+          "name": "블루레몬 에이드",
+          "prices": {
+            "M": 3500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "mammoth-ade",
+          "name": "매머드 에이드",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ],
+          "description": "자몽+오렌지+레몬"
+        },
+        {
+          "id": "jangsu-omija-tea",
+          "name": "장수 오미자티",
+          "prices": {
+            "M": 3600,
+            "L": 4500
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "jangsu-omija-ade",
+          "name": "장수 오미자 에이드",
+          "prices": {
+            "M": 3600,
+            "L": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "zero-cherry-coke-ade",
+          "name": "제로 체리콕 에이드",
+          "prices": {
+            "M": 3600,
+            "L": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "calamansi-ade",
+          "name": "깔라만시 에이드",
+          "prices": {
+            "M": 3600,
+            "L": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "earl-grey-tea",
+          "name": "얼그레이 티",
+          "prices": {
+            "M": 3700
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "lemon-orange-tea",
+          "name": "레몬&오렌지 티",
+          "prices": {
+            "M": 3700
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "chamomile-tea",
+          "name": "캐모마일 티",
+          "prices": {
+            "M": 3700
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "peppermint-tea",
+          "name": "페퍼민트 티",
+          "prices": {
+            "M": 3700
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "muscat-green-tea",
+          "name": "머스캣그린 티",
+          "prices": {
+            "M": 3700
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "orange-rooibos-tea",
+          "name": "오렌지 루이보스 티",
+          "prices": {
+            "M": 3700
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "apple-hibiscus-tea",
+          "name": "애플 히비스커스 티",
+          "prices": {
+            "M": 3700
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "traditional-apple-quince-tea",
+          "name": "전통차(애플 모과)",
+          "prices": {
+            "M": 3800
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "traditional-korean-pear-tea",
+          "name": "전통차(나주 배숙)",
+          "prices": {
+            "M": 3800
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "traditional-ssanghwa-tea",
+          "name": "전통차(쌍화)",
+          "prices": {
+            "M": 3800
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "jirisan-apricot-tea",
+          "name": "지리산 청매실티",
+          "prices": {
+            "M": 4000
+          },
+          "temperature": [
+            "HOT"
+          ]
+        },
+        {
+          "id": "grapefruit-honey-black-tea",
+          "name": "자몽 허니 블랙티",
+          "prices": {
+            "M": 4000
+          },
+          "temperature": [
+            "HOT",
+            "ICE"
+          ]
+        },
+        {
+          "id": "watermelon-juice",
+          "name": "주스(수박)",
+          "prices": {
+            "M": 4200
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "pineapple-juice",
+          "name": "주스(파인애플)",
+          "prices": {
+            "M": 4200
+          },
+          "temperature": [
+            "ICE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frappe_blended",
+      "name": "프라페 / 블렌디드",
+      "emoji": "🥤",
+      "items": [
+        {
+          "id": "grape-apple-jelly-crush",
+          "name": "포도 사과젤리 크러쉬",
+          "prices": {
+            "M": 3900
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "plain-yogurt-smoothie",
+          "name": "플레인 요거트 스무디",
+          "prices": {
+            "M": 3900
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "strawberry-yogurt-smoothie",
+          "name": "요거트 스무디(딸기)",
+          "prices": {
+            "M": 4000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "blueberry-yogurt-smoothie",
+          "name": "요거트 스무디(블루베리)",
+          "prices": {
+            "M": 4000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "milk-shake",
+          "name": "밀크쉐이크",
+          "prices": {
+            "M": 4000
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "strawberry-milk-shake",
+          "name": "밀크쉐이크(딸기)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "salted-caramel-milk-shake",
+          "name": "밀크쉐이크(솔티드 카라멜)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "peanut-butter-milk-shake",
+          "name": "밀크쉐이크(피넛버터)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "chocolate-milk-shake",
+          "name": "밀크쉐이크(초코)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "grain-shake",
+          "name": "곡물 쉐이크",
+          "prices": {
+            "M": 4300
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "real-mango-smoothie",
+          "name": "리얼 스무디(망고)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "real-pear-smoothie",
+          "name": "리얼 스무디(배)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "real-peach-smoothie",
+          "name": "리얼 스무디(복숭아)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "java-chip-frappe",
+          "name": "프라페(자바칩)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "pistachio-almond-frappe",
+          "name": "프라페(피스타치오 아몬드)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "mint-choco-frappe",
+          "name": "프라페(민트 초코)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "green-tea-frappe",
+          "name": "프라페(그린티)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "oreo-choco-frappe",
+          "name": "프라페(오레오 초코)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "choco-frappe",
+          "name": "프라페(초코)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "coldbrew-frappe",
+          "name": "프라페(콜드브루)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "banana-choco-chip-frappe",
+          "name": "프라페(바나나 초코칩)",
+          "prices": {
+            "M": 4500
+          },
+          "temperature": [
+            "ICE"
+          ]
+        },
+        {
+          "id": "strawberry-cookie-frappe",
+          "name": "딸기 쿠키 프라페",
+          "prices": {
+            "M": 4800
+          },
+          "temperature": [
+            "ICE"
+          ]
+        }
+      ]
+    }
+  ]
+}
