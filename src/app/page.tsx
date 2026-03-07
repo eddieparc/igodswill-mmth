@@ -5,6 +5,15 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { Info } from "lucide-react";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { getAllCafes } from "@/lib/cafes/registry";
 import type { CafeProvider } from "@/lib/cafes/types";
 
@@ -64,6 +73,28 @@ export default function Home() {
           <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900">
             오더오더
           </h1>
+          <div className="mt-3 flex items-center justify-center gap-1">
+            <p className="text-[13px] font-medium text-zinc-400">
+              주문 취합 실수 방지 솔루션
+            </p>
+            <Dialog>
+              <DialogTrigger className="inline-flex h-5 w-5 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500">
+                <Info className="h-3.5 w-3.5" />
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>⚠️ 주의사항</DialogTitle>
+                  <DialogDescription>
+                    주문 누락, 옵션 선택 실수하지 마세요
+                    <br />
+                    <span className="mt-2 block text-xs text-zinc-400">
+                      (개발자도 알고 싶지 않았습니다)
+                    </span>
+                  </DialogDescription>
+                </DialogHeader>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {/* 카페 선택 */}
@@ -154,7 +185,17 @@ export default function Home() {
         )}
 
         <div className="mt-8 flex flex-col items-center gap-1.5">
-          <p className="text-xs text-zinc-400">만든사람: LIKE 박지건</p>
+          <p className="text-xs text-zinc-400">
+            만든사람 LIKE{" "}
+            <a
+              href="https://instagram.com/jgp.kr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline underline-offset-2 transition-colors hover:text-zinc-600"
+            >
+              박지건
+            </a>
+          </p>
           <a
             href="https://open.kakao.com/o/sU2iTeki"
             target="_blank"
