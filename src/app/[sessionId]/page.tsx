@@ -35,6 +35,18 @@ export default function SessionPage({
     setMyName(name);
   };
 
+  const handleChangeName = async (newName: string) => {
+    if (!myName || !newName.trim() || newName.trim() === myName) return;
+    await fetch(`/api/sessions/${sessionId}/rename-participant`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ oldName: myName, newName: newName.trim() }),
+    });
+    localStorage.setItem(`mmth-name-${sessionId}`, newName.trim());
+    setMyName(newName.trim());
+    mutate();
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-dvh bg-zinc-50">
@@ -85,8 +97,12 @@ export default function SessionPage({
     <div className="flex min-h-dvh flex-col bg-zinc-50">
       <SessionHeader
         session={session}
+        myName={myName}
+        sessionId={sessionId}
         onToggleClose={() => updateSession({ isClosed: !session.isClosed })}
         onDelete={deleteSession}
+        onUpdateSession={updateSession}
+        onChangeName={handleChangeName}
       />
 
       <Tabs
@@ -115,7 +131,7 @@ export default function SessionPage({
         </TabsContent>
 
         <TabsContent value="orders" className="flex-1 px-4 pb-24">
-          <OrderTab orders={session.orders} myName={myName} onDelete={deleteOrder} />
+          <OrderTab session={session} orders={session.orders} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} />
         </TabsContent>
 
         <TabsContent value="settlement" className="flex-1 px-4 pb-24">
