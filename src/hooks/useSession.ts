@@ -1,7 +1,7 @@
 import useSWR from "swr";
 import type { SessionWithOrders, UpdateSessionRequest } from "@/types";
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) => fetch(url, { cache: 'no-store' }).then((res) => res.json());
 
 export function useSession(sessionId: string | null) {
   const { data, error, isLoading, mutate } = useSWR<SessionWithOrders>(

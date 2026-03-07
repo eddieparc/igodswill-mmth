@@ -33,7 +33,7 @@ export default function SessionPage({
   const { sessionId } = use(params);
   const { session, isLoading, isError, mutate, updateSession } =
     useSession(sessionId);
-  const { addOrder, deleteOrder, updateOrder } = useOrders(sessionId, () => mutate());
+  const { addOrder, deleteOrder, updateOrder } = useOrders(sessionId, session, mutate);
   const { toast } = useToast();
 
   const [myName, setMyName] = useState<string | null>(null);
@@ -163,13 +163,25 @@ export default function SessionPage({
   };
 
   const handleTogglePass = async (isPass: boolean) => {
-    if (!myName) return;
-    await fetch(`/api/sessions/${sessionId}/participants`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: myName, userToken, isPass }),
-    });
-    mutate();
+    if (!myName || !session) return;
+    const optimisticData = {
+      ...session,
+      participants: session.participants.map((p) =>
+        p.name === myName ? { ...p, isPass } : p
+      ),
+    };
+    await mutate(
+      async () => {
+        const res = await fetch(`/api/sessions/${sessionId}/participants`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: myName, userToken, isPass }),
+        });
+        if (!res.ok) throw new Error("상태 변경 실패");
+        return optimisticData;
+      },
+      { optimisticData, rollbackOnError: true }
+    );
   };
 
   // 새 참여자 감지 → 토스트

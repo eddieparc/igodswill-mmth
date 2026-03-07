@@ -16,6 +16,40 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 
+/* ── 동일 메뉴 병합 유틸 ── */
+
+interface MergedOrderGroup {
+  representative: OrderItem;
+  allOrders: OrderItem[];
+  totalQuantity: number;
+}
+
+function orderMergeKey(o: OrderItem): string {
+  const opts = (o.options ?? [])
+    .map((op) => `${op.type}:${op.label}:${op.price}`)
+    .sort()
+    .join("|");
+  return `${o.menuItemId}|${o.temperature ?? ""}|${o.size ?? ""}|${o.unitPrice}|${opts}`;
+}
+
+function mergePersonOrders(orders: OrderItem[]): MergedOrderGroup[] {
+  const map = new Map<string, MergedOrderGroup>();
+  for (const order of orders) {
+    const key = orderMergeKey(order);
+    const existing = map.get(key);
+    if (existing) {
+      existing.allOrders.push(order);
+      existing.totalQuantity += order.quantity;
+    } else {
+      map.set(key, {
+        representative: order,
+        allOrders: [order],
+        totalQuantity: order.quantity,
+      });
+    }
+  }
+  return Array.from(map.values());
+}
 interface OrderByPersonProps {
   orders: OrderItem[];
   participants: ParticipantData[];
@@ -95,7 +129,8 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                   </span>
                 </div>
                 <div className="space-y-2">
-                  {personOrders.map((order) => {
+                  {mergePersonOrders(personOrders).map((group) => {
+                    const order = group.representative;
                     const label = [
                       order.menuName,
                       order.temperature,
@@ -104,10 +139,11 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                       .filter(Boolean)
                       .join(" ");
                     const optionLabels = (order.options ?? []).map((o) => o.label).join(", ");
+                    const groupPrice = order.unitPrice * group.totalQuantity;
 
                     return (
                       <div
-                        key={order.id}
+                        key={orderMergeKey(order)}
                         className="flex items-center justify-between text-sm"
                       >
                         <span className="text-muted-foreground">
@@ -115,11 +151,11 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                           {optionLabels && (
                             <span className="text-xs"> ({optionLabels})</span>
                           )}
-                          {order.quantity > 1 && ` ×${order.quantity}`}
+                          {group.totalQuantity > 1 && ` ×${group.totalQuantity}`}
                         </span>
                         <div className="flex items-center gap-1">
                           <span className="text-xs text-muted-foreground">
-                            {(order.unitPrice * order.quantity).toLocaleString()}원
+                            {groupPrice.toLocaleString()}원
                           </span>
                           {isMe ? (
                             <>
@@ -137,7 +173,7 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                                 variant="ghost"
                                 size="sm"
                                 className="h-6 px-2 text-xs text-destructive"
-                                onClick={() => setPendingDeleteOrder(order)}
+                                onClick={() => setPendingDeleteOrder(group.allOrders[group.allOrders.length - 1])}
                               >
                                 삭제
                               </Button>

@@ -43,6 +43,15 @@ export function CategoryTabs({ categories, selected, onSelect }: CategoryTabsPro
         ref={scrollRef}
         className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide px-1 pt-1"
       >
+        <button
+          onClick={() => onSelect("__all__")}
+          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-all active:scale-[0.97] ${selected === "__all__"
+              ? "bg-zinc-900 text-white shadow-md shadow-zinc-900/20"
+              : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100 hover:bg-zinc-50 hover:text-zinc-900 active:bg-zinc-100"
+            }`}
+        >
+          📋 전체보기
+        </button>
         {categories.map((cat) => (
           <button
             key={cat.id}

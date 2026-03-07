@@ -31,7 +31,9 @@ export function MenuTab({ onAddOrder, myName, isClosed, cafeId }: MenuTabProps) 
     ? menuData.flatMap((c) => c.items).filter((item) =>
         item.name.includes(searchQuery)
       )
-    : currentCategory?.items ?? [];
+    : selectedCategory === "__all__"
+      ? menuData.flatMap((c) => c.items)
+      : currentCategory?.items ?? [];
 
   if (isClosed) {
     return (
