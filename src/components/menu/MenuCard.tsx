@@ -23,20 +23,20 @@ export function MenuCard({ item, onClick }: MenuCardProps) {
   return (
     <button
       onClick={onClick}
-      className="flex items-center justify-between rounded-xl bg-white px-4 py-3.5 text-left shadow-sm transition-all duration-150 hover:bg-amber-50 hover:shadow-md active:scale-[0.98] active:bg-amber-100"
+      className="flex items-center justify-between rounded-2xl bg-white px-5 py-4 text-left shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100/80 transition-all duration-200 hover:bg-zinc-50 hover:shadow-md active:scale-[0.98] active:bg-zinc-100"
     >
       <div className="min-w-0 flex-1">
-        <p className="font-medium text-gray-900">{item.name}</p>
-        <div className="mt-1 flex items-center gap-2">
-          <span className="text-sm font-semibold text-amber-700">{priceText}</span>
+        <p className="font-semibold text-zinc-900">{item.name}</p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <span className="text-sm font-bold text-primary">{priceText}</span>
           {!item.isFood && tempTags.length > 0 && (
-            <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-600">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-primary">
               {tempTags.join("/")}
             </span>
           )}
         </div>
       </div>
-      <span className="ml-2 text-lg text-amber-400">›</span>
+      <span className="ml-3 text-xl font-light text-zinc-300 transition-transform group-hover:translate-x-1">›</span>
     </button>
   );
 }

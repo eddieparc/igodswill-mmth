@@ -30,19 +30,19 @@ export function OrderByPerson({ orders, myName, onDelete }: OrderByPersonProps) 
           const isMe = name === myName;
 
           return (
-            <div key={name} className="rounded-xl bg-white p-3 shadow-sm">
-              <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-medium">
+            <div key={name} className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="font-semibold text-zinc-900 text-lg">
                   {name}
                   {isMe && (
-                    <span className="ml-1 text-xs text-amber-600">(나)</span>
+                    <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">나</span>
                   )}
                 </span>
-                <span className="text-sm text-amber-700">
+                <span className="font-bold text-primary">
                   {personTotal.toLocaleString()}원
                 </span>
               </div>
-              <div className="space-y-1">
+              <div className="space-y-2">
                 {personOrders.map((order) => {
                   const label = [
                     order.menuName,

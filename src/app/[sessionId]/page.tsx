@@ -37,23 +37,23 @@ export default function SessionPage({
 
   if (isLoading) {
     return (
-      <div className="min-h-dvh bg-amber-50">
+      <div className="min-h-dvh bg-zinc-50">
         {/* Skeleton header */}
-        <div className="border-b bg-amber-600 px-4 py-3">
-          <div className="h-6 w-48 animate-pulse rounded-lg bg-white/20" />
-          <div className="mt-2 h-4 w-24 animate-pulse rounded bg-white/10" />
+        <div className="border-b border-zinc-100 bg-white/80 backdrop-blur-xl px-4 py-3">
+          <div className="h-7 w-48 animate-pulse rounded-lg bg-zinc-200" />
+          <div className="mt-2 h-4 w-24 animate-pulse rounded bg-zinc-100" />
         </div>
         {/* Skeleton tabs */}
-        <div className="mx-4 mt-3 grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1">
-          <div className="h-8 animate-pulse rounded-md bg-white" />
-          <div className="h-8 animate-pulse rounded-md bg-gray-200" />
-          <div className="h-8 animate-pulse rounded-md bg-gray-200" />
+        <div className="mx-4 mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-zinc-100/80 p-1">
+          <div className="h-10 animate-pulse rounded-xl bg-white shadow-sm ring-1 ring-black/5" />
+          <div className="h-10 animate-pulse rounded-xl bg-transparent" />
+          <div className="h-10 animate-pulse rounded-xl bg-transparent" />
         </div>
         {/* Skeleton menu cards */}
-        <div className="space-y-2 p-4">
-          <div className="h-10 animate-pulse rounded-xl bg-white" />
+        <div className="space-y-3 p-4">
+          <div className="h-12 w-32 animate-pulse rounded-full bg-zinc-200" />
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-xl bg-white" />
+            <div key={i} className="h-24 animate-pulse rounded-2xl bg-white shadow-sm ring-1 ring-zinc-100" />
           ))}
         </div>
       </div>
@@ -62,9 +62,9 @@ export default function SessionPage({
 
   if (isError || !session) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-amber-50">
-        <div className="text-center">
-          <div className="mb-2 text-4xl">😵</div>
+      <div className="flex min-h-dvh items-center justify-center bg-zinc-50">
+        <div className="text-center animate-in fade-in zoom-in-95 duration-500">
+          <div className="mb-4 flex h-20 w-20 mx-auto items-center justify-center rounded-3xl bg-white text-4xl shadow-sm ring-1 ring-zinc-100">😵</div>
           <p className="font-medium">주문방을 찾을 수 없습니다</p>
           <p className="mt-1 text-sm text-muted-foreground">
             링크가 올바른지 확인해주세요
@@ -82,7 +82,7 @@ export default function SessionPage({
   const myOrders = session.orders.filter((o) => o.personName === myName);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-amber-50">
+    <div className="flex min-h-dvh flex-col bg-zinc-50">
       <SessionHeader
         session={session}
         onToggleClose={() => updateSession({ isClosed: !session.isClosed })}
@@ -92,7 +92,7 @@ export default function SessionPage({
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
-        className="flex flex-1 flex-col"
+        className="flex flex-1 flex-col mt-4"
       >
         <TabsList className="mx-4 grid w-auto grid-cols-3">
           <TabsTrigger value="menu">메뉴</TabsTrigger>

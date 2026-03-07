@@ -36,22 +36,21 @@ export function CategoryTabs({ categories, selected, onSelect }: CategoryTabsPro
     <div className="relative">
       {/* Left fade */}
       {showLeft && (
-        <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-6 bg-gradient-to-r from-amber-50 to-transparent" />
+        <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-8 bg-gradient-to-r from-zinc-50 to-transparent" />
       )}
 
       <div
         ref={scrollRef}
-        className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
+        className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide px-1 pt-1"
       >
         {categories.map((cat) => (
           <button
             key={cat.id}
             onClick={() => onSelect(cat.id)}
-            className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition-all active:scale-95 ${
-              selected === cat.id
-                ? "bg-amber-600 text-white shadow-md shadow-amber-600/25"
-                : "bg-white text-gray-700 shadow-sm hover:bg-amber-50 active:bg-amber-100"
-            }`}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-all active:scale-[0.97] ${selected === cat.id
+                ? "bg-zinc-900 text-white shadow-md shadow-zinc-900/20"
+                : "bg-white text-zinc-600 shadow-[0_2px_8px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100 hover:bg-zinc-50 hover:text-zinc-900 active:bg-zinc-100"
+              }`}
           >
             {cat.emoji} {cat.name}
           </button>
@@ -60,7 +59,7 @@ export function CategoryTabs({ categories, selected, onSelect }: CategoryTabsPro
 
       {/* Right fade */}
       {showRight && (
-        <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-6 bg-gradient-to-l from-amber-50 to-transparent" />
+        <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-8 bg-gradient-to-l from-zinc-50 to-transparent" />
       )}
     </div>
   );

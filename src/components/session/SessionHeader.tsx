@@ -44,46 +44,46 @@ export function SessionHeader({ session, onToggleClose, onDelete }: SessionHeade
   };
 
   return (
-    <header className="border-b border-amber-200 bg-gradient-to-r from-amber-600 to-amber-500 px-4 py-3 text-white shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-zinc-100 bg-white/80 px-4 py-3 backdrop-blur-xl transition-all">
       <div className="flex items-center justify-between">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-bold">{session.title}</h1>
-          <p className="text-sm text-amber-100">
-            만든 사람: {session.creatorName}
+          <h1 className="truncate text-xl font-extrabold text-zinc-900 tracking-tight">{session.title}</h1>
+          <p className="text-sm font-medium text-zinc-500">
+            주문장: {session.creatorName}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {session.isClosed && (
-            <Badge className="border-white/30 bg-white/20 text-white">마감</Badge>
+            <Badge className="bg-zinc-100 text-zinc-600 hover:bg-zinc-200 border-none shadow-none font-semibold">마감됨</Badge>
           )}
           <Button
             variant="outline"
             size="sm"
             onClick={handleShare}
-            className="border-white/30 bg-white/10 text-white hover:bg-white/20"
+            className="rounded-full border-zinc-200 bg-white font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 hover:text-zinc-900"
           >
             📤 공유
           </Button>
         </div>
       </div>
-      <div className="mt-2 flex gap-2">
+      <div className="mt-4 flex gap-2">
         <Button
           size="sm"
           onClick={onToggleClose}
           className={
             session.isClosed
-              ? "bg-white text-amber-700 hover:bg-amber-50"
-              : "border-white/30 bg-white/10 text-white hover:bg-white/20"
+              ? "rounded-full bg-zinc-900 font-semibold text-white hover:bg-zinc-800 shadow-md"
+              : "rounded-full border-zinc-200 bg-white font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
           }
           variant={session.isClosed ? "default" : "outline"}
         >
-          {session.isClosed ? "🔓 주문 재오픈" : "🔒 주문 마감"}
+          {session.isClosed ? "🔓 주문 재오픈" : "🔒 주문 마감하기"}
         </Button>
         <Button
           variant="ghost"
           size="sm"
           onClick={handleDelete}
-          className="text-amber-200 hover:bg-white/10 hover:text-white"
+          className="rounded-full font-medium text-red-500 hover:bg-red-50 hover:text-red-600"
         >
           삭제
         </Button>

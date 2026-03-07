@@ -93,27 +93,31 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
   return (
     <div className="flex flex-col gap-4 pt-3">
       {/* 총 금액 */}
-      <div className="rounded-xl bg-white p-4 shadow-sm">
+      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100">
         <div className="flex justify-between text-lg font-bold">
-          <span>총 주문금액</span>
-          <span className="text-amber-700">
+          <span className="text-zinc-900">총 주문금액</span>
+          <span className="text-primary">
             {settlement.totalAmount.toLocaleString()}원
           </span>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm font-medium text-zinc-500">
           {settlement.participantCount}명 · {orders.length}개 메뉴
         </p>
       </div>
 
       {/* 교회 지원금 */}
-      <div className="rounded-xl bg-white p-4 shadow-sm">
-        <div className="mb-2 flex items-center justify-between">
-          <label className="text-sm font-medium">교회 지원금</label>
+      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100">
+        <div className="mb-3 flex items-center justify-between">
+          <label className="text-sm font-semibold text-zinc-900">교회 지원금</label>
           <div className="flex gap-1">
             <Button
               variant={subsidyMode === "total" ? "default" : "outline"}
               size="sm"
-              className="h-7 px-2 text-xs"
+              className={
+                subsidyMode === "total"
+                  ? "h-8 rounded-full px-3 text-xs font-bold bg-zinc-900 text-white"
+                  : "h-8 rounded-full px-3 text-xs font-semibold bg-white text-zinc-500 ring-1 ring-zinc-200"
+              }
               onClick={() => onUpdateSession({ subsidyMode: "total" })}
             >
               총액
@@ -121,7 +125,11 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
             <Button
               variant={subsidyMode === "perPerson" ? "default" : "outline"}
               size="sm"
-              className="h-7 px-2 text-xs"
+              className={
+                subsidyMode === "perPerson"
+                  ? "h-8 rounded-full px-3 text-xs font-bold bg-zinc-900 text-white"
+                  : "h-8 rounded-full px-3 text-xs font-semibold bg-white text-zinc-500 ring-1 ring-zinc-200"
+              }
               onClick={() => onUpdateSession({ subsidyMode: "perPerson" })}
             >
               인당
@@ -136,12 +144,12 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
           onBlur={handleSubsidyBlur}
           onKeyDown={handleSubsidyKeyDown}
           placeholder="0"
-          className="text-right text-lg"
+          className="h-14 rounded-xl border-none bg-zinc-50 px-4 text-right text-xl font-bold text-zinc-900 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
         />
         {subsidyMode === "perPerson" && participantCount > 0 && (
-          <p className="mt-1 text-right text-xs text-muted-foreground">
+          <p className="mt-2 text-right text-xs font-medium text-zinc-400">
             {participantCount}명 × {(Number(localSubsidy) || 0).toLocaleString()}원 ={" "}
-            <span className="font-medium text-amber-700">
+            <span className="font-bold text-primary">
               {(participantCount * (Number(localSubsidy) || 0)).toLocaleString()}원
             </span>
           </p>
@@ -149,12 +157,17 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
       </div>
 
       {/* 정산 방식 */}
-      <div className="rounded-xl bg-white p-4 shadow-sm">
-        <p className="mb-2 text-sm font-medium">정산 방식</p>
+      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100">
+        <p className="mb-3 text-sm font-semibold text-zinc-900">정산 방식</p>
         <div className="flex gap-2">
           <Button
             variant={session.splitMode === "equal" ? "default" : "outline"}
             size="sm"
+            className={
+              session.splitMode === "equal"
+                ? "h-9 rounded-full px-4 text-sm font-bold bg-zinc-900 text-white"
+                : "h-9 rounded-full px-4 text-sm font-semibold bg-white text-zinc-500 ring-1 ring-zinc-200"
+            }
             onClick={() => onUpdateSession({ splitMode: "equal" })}
           >
             균등 분할
@@ -162,6 +175,11 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
           <Button
             variant={session.splitMode === "proportional" ? "default" : "outline"}
             size="sm"
+            className={
+              session.splitMode === "proportional"
+                ? "h-9 rounded-full px-4 text-sm font-bold bg-zinc-900 text-white"
+                : "h-9 rounded-full px-4 text-sm font-semibold bg-white text-zinc-500 ring-1 ring-zinc-200"
+            }
             onClick={() => onUpdateSession({ splitMode: "proportional" })}
           >
             주문 비례
@@ -172,34 +190,34 @@ export function SettlementTab({ session, orders, onUpdateSession }: SettlementTa
       <Separator />
 
       {/* 자부담 요약 */}
-      <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-100 to-amber-50 p-5 shadow-sm">
-        <div className="flex justify-between text-lg font-bold">
+      <div className="rounded-3xl bg-primary p-6 text-white shadow-xl shadow-primary/20">
+        <div className="flex items-center justify-between text-lg font-extrabold tracking-tight">
           <span>💰 자부담 총액</span>
-          <span className="text-amber-800">{settlement.selfPayTotal.toLocaleString()}원</span>
+          <span>{settlement.selfPayTotal.toLocaleString()}원</span>
         </div>
         {session.splitMode === "equal" && (
-          <div className="mt-2 flex justify-between rounded-lg bg-white/60 px-3 py-2 text-sm font-semibold">
+          <div className="mt-3 flex items-center justify-between rounded-xl bg-white/20 px-4 py-3 text-sm font-semibold backdrop-blur-md">
             <span>1인당</span>
-            <span className="text-amber-700">{settlement.perPersonSelfPay.toLocaleString()}원</span>
+            <span>{settlement.perPersonSelfPay.toLocaleString()}원</span>
           </div>
         )}
       </div>
 
       {/* 개인별 자부담 */}
       {settlement.persons.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="font-bold">개인별 정산</h3>
+        <div className="space-y-3">
+          <h3 className="ml-1 font-bold text-zinc-900">개인별 정산</h3>
           {settlement.persons.map((person) => (
             <div
               key={person.name}
-              className="flex justify-between rounded-lg bg-white px-3 py-2 text-sm"
+              className="flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm shadow-[0_2px_8px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100"
             >
-              <span>{person.name}</span>
+              <span className="font-semibold text-zinc-800">{person.name}</span>
               <div className="text-right">
-                <span className="text-muted-foreground">
+                <span className="mr-2 text-xs font-medium text-zinc-400">
                   주문 {person.totalAmount.toLocaleString()}원
                 </span>
-                <span className="ml-2 font-medium">
+                <span className="font-bold text-primary">
                   자부담 {person.selfPay.toLocaleString()}원
                 </span>
               </div>

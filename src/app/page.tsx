@@ -47,25 +47,30 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-amber-50 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-2 text-5xl">🦣</div>
-          <CardTitle className="text-2xl font-bold">매머드 같이주문</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            매머드커피 효령로점 · 교회 단체주문
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-zinc-50 p-6 selection:bg-primary/20">
+      <div className="w-full max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+        <div className="mb-10 text-center">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-5xl shadow-sm ring-1 ring-zinc-100">
+            🦣
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900">
+            매머드 같이주문
+          </h1>
+          <p className="mt-2 text-sm font-medium text-zinc-500">
+            효령로점 · 단체주문 서비스
           </p>
-        </CardHeader>
-        <CardContent>
+        </div>
+
+        <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleCreate();
             }}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-5"
           >
-            <div>
-              <label htmlFor="name" className="mb-1.5 block text-sm font-medium">
+            <div className="space-y-1.5">
+              <label htmlFor="name" className="text-sm font-semibold text-zinc-700 ml-1">
                 내 이름
               </label>
               <Input
@@ -75,31 +80,33 @@ export default function Home() {
                 onChange={(e) => setCreatorName(e.target.value)}
                 required
                 autoFocus
+                className="h-14 rounded-2xl border-zinc-200 bg-zinc-50/50 px-4 text-base transition-colors focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
               />
             </div>
-            <div>
-              <label htmlFor="title" className="mb-1.5 block text-sm font-medium">
+            <div className="space-y-1.5">
+              <label htmlFor="title" className="text-sm font-semibold text-zinc-700 ml-1">
                 주문방 제목{" "}
-                <span className="text-muted-foreground">(선택)</span>
+                <span className="font-normal text-zinc-400">(선택)</span>
               </label>
               <Input
                 id="title"
                 placeholder={defaultTitle}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                className="h-14 rounded-2xl border-zinc-200 bg-zinc-50/50 px-4 text-base transition-colors focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
               />
             </div>
             <Button
               type="submit"
               size="lg"
-              className="mt-2 w-full"
+              className="mt-4 h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98]"
               disabled={!creatorName.trim() || isCreating}
             >
-              {isCreating ? "생성 중..." : "새 주문방 만들기"}
+              {isCreating ? "방 만드는 중..." : "새 주문방 만들기"}
             </Button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

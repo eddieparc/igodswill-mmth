@@ -33,16 +33,16 @@ export function CopyButton({ session, orders, settlement }: CopyButtonProps) {
   };
 
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-3">
       <Button
         variant="outline"
-        className="flex-1"
+        className="h-14 flex-1 rounded-2xl border-zinc-200 bg-white font-bold text-zinc-700 shadow-sm transition-all hover:bg-zinc-50 hover:shadow-md active:scale-[0.98]"
         onClick={() => handleCopy("store")}
       >
         {copied === "store" ? "✅ 복사됨!" : "📋 매장용 복사"}
       </Button>
       <Button
-        className="flex-1"
+        className="h-14 flex-1 rounded-2xl bg-zinc-900 font-bold text-white shadow-md transition-all hover:bg-zinc-800 hover:shadow-lg active:scale-[0.98]"
         onClick={() => handleCopy("full")}
       >
         {copied === "full" ? "✅ 복사됨!" : "📋 전체 주문서 복사"}

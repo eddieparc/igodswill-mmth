@@ -17,15 +17,16 @@ export function MyOrderBar({ orders, onViewOrders }: MyOrderBarProps) {
   );
 
   return (
-    <button
-      onClick={onViewOrders}
-      className="fixed bottom-0 left-0 right-0 z-10 flex items-center justify-between border-t border-amber-700 bg-amber-600 px-5 py-3.5 text-white shadow-[0_-4px_12px_rgba(0,0,0,0.15)] transition-all active:bg-amber-700"
-      style={{ paddingBottom: "calc(0.875rem + env(safe-area-inset-bottom, 0px))" }}
-    >
-      <span className="font-medium">
-        🛒 내 주문: {totalQty}개
-      </span>
-      <span className="font-bold text-lg">{totalPrice.toLocaleString()}원 →</span>
-    </button>
+    <div className="fixed bottom-6 left-0 right-0 z-10 flex justify-center pointer-events-none px-4">
+      <button
+        onClick={onViewOrders}
+        className="pointer-events-auto flex w-full max-w-md items-center justify-between rounded-full bg-zinc-900/95 px-6 py-4 text-white shadow-2xl backdrop-blur-md transition-all hover:scale-[1.02] active:scale-[0.98] active:bg-zinc-900"
+      >
+        <span className="font-medium">
+          🛒 내 주문: {totalQty}개
+        </span>
+        <span className="font-bold text-lg">{totalPrice.toLocaleString()}원 →</span>
+      </button>
+    </div>
   );
 }
