@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { Info, Clock, ChevronRight, X } from "lucide-react";
+import Image from "next/image";
 import {
   Dialog,
   DialogTrigger,
@@ -142,40 +143,50 @@ export default function Home() {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-zinc-50 p-6 selection:bg-primary/20">
       <div className="w-full max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
         <div className="mb-10 text-center">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-5xl shadow-sm ring-1 ring-zinc-100">
-            {selectedCafe ? selectedCafe.emoji : "☕"}
-          </div>
+          {selectedCafe?.logo ? (
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-zinc-100">
+              <Image src={selectedCafe.logo} alt={selectedCafe.brand} width={80} height={80} className="h-full w-full object-contain p-2" />
+            </div>
+          ) : (
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-5xl shadow-sm ring-1 ring-zinc-100">
+              {selectedCafe ? selectedCafe.emoji : "\u2615"}
+            </div>
+          )}
           <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900">
-            오더오더
+            {selectedCafe ? <>{selectedCafe.brand}에서<br />함께 주문</> : "오더오더"}
           </h1>
-          <div className="mt-3 flex items-center justify-center gap-1">
-            <p className="text-[13px] font-medium text-zinc-400">
-              주문 취합 실수 방지 솔루션
-            </p>
-            <Dialog>
-              <DialogTrigger className="inline-flex h-5 w-5 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500">
-                <Info className="h-3.5 w-3.5" />
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>어쩌다 이런 서비스를 만들었냐면요..</DialogTitle>
-                  <DialogDescription>
-                    다량의 음료를 취합하다가 실수로 추운 날 친구의 핫 음료 한 잔을 아이스로 바꿔서 취합해버린 충격실화 사건 발생..
-                    <br /><br />
-                    미안한 일이 더 이상 있으면 안되니까 서비스를 만들어버렸습니다
-                    <br /><br />
-                    늘 서울고 밖 카페를 찾아 헤메는 모두를 응원합니다.
-                    <br />
-                    보이지 않는 성전을 지어요 💜
-                  </DialogDescription>
-                </DialogHeader>
-              </DialogContent>
-            </Dialog>
-          </div>
-          {totalCount !== null && (
-            <p className="mt-2.5 text-xs tabular-nums text-zinc-300">
-              지금까지 <span className="font-semibold text-zinc-400">{totalCount.toLocaleString()}</span>번의 주문방이 열렸어요
-            </p>
+          {!selectedCafe && (
+            <>
+              <div className="mt-3 flex items-center justify-center gap-1">
+                <p className="text-[13px] font-medium text-zinc-400">
+                  주문 취합 실수 방지 솔루션
+                </p>
+                <Dialog>
+                  <DialogTrigger className="inline-flex h-5 w-5 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500">
+                    <Info className="h-3.5 w-3.5" />
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>어쩌다 이런 서비스를 만들었냐면요..</DialogTitle>
+                      <DialogDescription>
+                        다량의 음료를 취합하다가 실수로 추운 날 친구의 핫 음료 한 잔을 아이스로 바꿔서 취합해버린 충격실화 사건 발생..
+                        <br /><br />
+                        미안한 일이 더 이상 있으면 안되니까 서비스를 만들어버렸습니다
+                        <br /><br />
+                        늘 서울고 밖 카페를 찾아 헤메는 모두를 응원합니다.
+                        <br />
+                        보이지 않는 성전을 지어요 💜
+                      </DialogDescription>
+                    </DialogHeader>
+                  </DialogContent>
+                </Dialog>
+              </div>
+              {totalCount !== null && (
+                <p className="mt-2.5 text-xs tabular-nums text-zinc-300">
+                  지금까지 <span className="font-semibold text-zinc-400">{totalCount.toLocaleString()}</span>번의 주문방이 열렸어요
+                </p>
+              )}
+            </>
           )}
         </div>
 
@@ -192,9 +203,15 @@ export default function Home() {
                   onClick={() => setSelectedCafe(cafe)}
                   className="flex items-center gap-4 rounded-2xl bg-white px-5 py-4 text-left shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100/80 transition-all duration-200 hover:bg-zinc-50 hover:shadow-md active:scale-[0.98] active:bg-zinc-100"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-50 text-2xl">
-                    {cafe.emoji}
-                  </span>
+                  {cafe.logo ? (
+                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-zinc-50">
+                      <Image src={cafe.logo} alt={cafe.brand} width={48} height={48} className="h-full w-full object-contain p-1" />
+                    </span>
+                  ) : (
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-50 text-2xl">
+                      {cafe.emoji}
+                    </span>
+                  )}
                   <div>
                     <p className="font-semibold text-zinc-900">{cafe.brand}</p>
                     <p className="text-sm text-zinc-500">{cafe.branchName}</p>
@@ -218,49 +235,67 @@ export default function Home() {
               </button>
             )}
 
-            <div className="mb-4 mt-1 flex items-center gap-2">
-              <input
-                type="text"
-                placeholder={defaultTitle}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="flex-1 border-b-2 border-dashed border-zinc-200 bg-transparent pb-2 text-center text-[15px] font-semibold text-zinc-700 outline-none placeholder:text-zinc-300 focus:border-primary/40 transition-colors"
-              />
-              <button
-                type="button"
-                onClick={regenerateTitle}
-                className="shrink-0 rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 active:scale-95"
-              >
-                🎲
-              </button>
-            </div>
-
             <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-zinc-100">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleCreate();
                 }}
-                className="flex flex-col gap-5"
+                className="flex flex-col gap-6"
               >
-                <div className="space-y-1.5">
-                  <label htmlFor="name" className="text-sm font-semibold text-zinc-700 ml-1">
+                <div>
+                  <label className="mb-1.5 ml-1 block text-xs font-medium text-zinc-400">
+                    주문방 이름
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <div className="relative flex-1">
+                      <input
+                        type="text"
+                        placeholder={defaultTitle}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        className="w-full border-b-2 border-dashed border-zinc-200 bg-transparent pb-2 pr-7 text-center text-[15px] font-semibold text-zinc-700 outline-none placeholder:text-zinc-300 focus:border-primary/40 transition-colors"
+                      />
+                      {title && (
+                        <button
+                          type="button"
+                          onClick={() => setTitle("")}
+                          className="absolute right-0 top-1/2 -translate-y-1/2 rounded-full p-1 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 active:scale-95"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={regenerateTitle}
+                      className="shrink-0 rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 active:scale-95"
+                    >
+                      🎲
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="name" className="mb-1.5 ml-1 block text-xs font-medium text-zinc-400">
                     내 이름
                   </label>
-                  <Input
+                  <input
                     id="name"
+                    type="text"
                     placeholder="이름을 입력하세요"
                     value={creatorName}
                     onChange={(e) => setCreatorName(e.target.value)}
                     required
                     autoFocus
-                    className="h-14 rounded-2xl border-zinc-200 bg-zinc-50/50 px-4 text-base transition-colors focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-primary/20"
+                    className="w-full border-b-2 border-dashed border-zinc-200 bg-transparent pb-2 text-center text-[15px] font-semibold text-zinc-700 outline-none placeholder:text-zinc-300 focus:border-primary/40 transition-colors"
                   />
                 </div>
+
                 <Button
                   type="submit"
                   size="lg"
-                  className="mt-4 h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98]"
+                  className="mt-2 h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98]"
                   disabled={!creatorName.trim() || isCreating}
                 >
                   {isCreating ? "방 만드는 중..." : "새 주문방 만들기"}
@@ -315,16 +350,18 @@ export default function Home() {
           </div>
         )}
 
-        <a
-          href="https://maeil1dok.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-10 flex items-center justify-center gap-1.5 rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-zinc-500 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100/80 transition-all hover:bg-zinc-50 hover:shadow-md hover:text-zinc-700 active:scale-[0.98]"
-        >
-          <span className="text-lg">📖</span>
-          성경통독도 해보실래요?
-          <ChevronRight className="h-4 w-4 text-zinc-300" />
-        </a>
+        {!selectedCafe && (
+          <a
+            href="https://maeil1dok.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-10 flex items-center justify-center gap-1.5 rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-zinc-500 shadow-[0_2px_10px_rgb(0,0,0,0.02)] ring-1 ring-zinc-100/80 transition-all hover:bg-zinc-50 hover:shadow-md hover:text-zinc-700 active:scale-[0.98]"
+          >
+            <span className="text-lg">📖</span>
+            성경통독도 해보실래요?
+            <ChevronRight className="h-4 w-4 text-zinc-300" />
+          </a>
+        )}
 
         <div className="mt-8 flex flex-col items-center gap-1.5">
           <p className="text-xs text-zinc-400">
