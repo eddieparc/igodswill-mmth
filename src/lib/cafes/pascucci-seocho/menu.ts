@@ -24,6 +24,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202512/18/40C2B7469D5E4C098690CC43ABE441B1.jpg",
       },
       {
         id: "카페-골든삭-랑그드샤",
@@ -33,6 +34,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202512/18/FD339FA64F3640C89D2DED5A6D90156C.jpg",
       },
     ],
   },
@@ -49,6 +51,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/92E5DCF450E140ACA53BE5E4D2CDD662.png",
       },
       {
         id: "바닐라빈-골든라떼",
@@ -58,6 +61,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/B55D3C85B31641D18C8B6C307C66D35E.png",
       },
       {
         id: "카페라떼",
@@ -67,6 +71,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/3F6586145E464916803531E778E73071.png",
       },
       {
         id: "티라미수-젤라또-카페라떼",
@@ -76,6 +81,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: false,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/66F7071BB1BE4F8F81318CF9B616B129.png",
       },
       {
         id: "카페모카",
@@ -85,6 +91,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/8E78CCF89732470E8318AC59B099A4B2.png",
       },
       {
         id: "카페-헤이-오트",
@@ -94,6 +101,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/4B9586E86A8C44BAA7AB90C05340A010.png",
       },
       {
         id: "카라멜-라떼-마끼아또",
@@ -103,6 +111,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/EF225666F9394D01B6865A90A36611B2.png",
       },
       {
         id: "바닐라-라떼-마끼아또",
@@ -112,6 +121,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/EAF47CA1B7CF466C8AD6B89F2FD40CB7.png",
       },
       {
         id: "카카오-젤라또-카페라떼",
@@ -121,6 +131,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: false,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202509/09/DD4C96DACAB74DF3BFF9B407DBAD9FE5.png",
       },
     ],
   },
@@ -137,6 +148,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: false,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202512/10/A7061B6628784F378A1544BF5C9F1508.png",
       },
     ],
   },
@@ -153,6 +165,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202502/13/1A9F3AF6E290432691B93837E3F2B9D2.jpg",
       },
       {
         id: "오미자",
@@ -162,6 +175,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/F06C7D3F09A447D79C1FCBBB5CF83561.png",
       },
       {
         id: "복숭아-아이스티",
@@ -171,6 +185,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/D0D3382BA4A04A149B58DE5BBACF2FA4.png",
       },
       {
         id: "레몬-스파클링",
@@ -180,6 +195,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: false,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/D7C4169C1D9042309092B5902B5CFF62.png",
       },
       {
         id: "라즈베리-아이스티",
@@ -189,6 +205,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/247E9CB369E3454B9624B145A48C7F5B.png",
       },
       {
         id: "자몽-스파클링",
@@ -198,6 +215,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: false,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/B4C0A36BDDD842889CDD382AF99F7304.png",
       },
       {
         id: "청포도-스파클링",
@@ -207,6 +225,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: false,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/3706B5D98972438B828B16E0512A3D98.png",
       },
       {
         id: "밀크티",
@@ -216,6 +235,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202411/18/218AAB520AAC41DA9ED21A269FA35026.png",
       },
       {
         id: "제로-자몽-아이스티",
@@ -225,6 +245,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202508/08/70EBE3DED4FC449A97FE5AFEEFEA6899.png",
       },
     ],
   },
@@ -241,6 +262,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202502/10/77286F75E95A4773BB1CFA05ADBF720E.png",
       },
       {
         id: "오렌지-루이보스",
@@ -250,6 +272,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202502/13/40153147A01F47A6A8F7CBE546F9806F.png",
       },
       {
         id: "민트크루",
@@ -259,6 +282,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202502/13/95A25D13F56D40E4AB5F0861363AB205.png",
       },
       {
         id: "프루티-하동-녹차",
@@ -268,6 +292,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: true,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202502/13/6709853173AF4ADEAFCBF3FF5E80D609.png",
       },
       {
         id: "얼그레이",
@@ -277,6 +302,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: true,
         isFood: false,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202502/13/AB4F1482FBDE4434BAA38D28C1C7B10F.png",
       },
     ],
   },
@@ -293,6 +319,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202304/24/82C76EFDCBBF4482BA9EB686A9499EBF.png",
       },
       {
         id: "젤라또선물l500g",
@@ -302,6 +329,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202304/24/406D050E9FEE43CFA0CBF0C35EC4C046.png",
       },
     ],
   },
@@ -318,6 +346,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202309/05/50A7DFAE08CA4C5192B535F113464010.png",
       },
       {
         id: "피칸-브라우니",
@@ -327,6 +356,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202509/15/1FAC27033F304508B9586C90CBE80D1E.png",
       },
       {
         id: "11겹미니바움쿠헨",
@@ -336,6 +366,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202309/05/EF84724744564448BB8FEB34DF465660.png",
       },
       {
         id: "크런치-두부칩-아몬드",
@@ -345,6 +376,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202510/27/125077BF6AC54ED491A5E6277C32DA5E.png",
       },
       {
         id: "그래놀라-다크초코-넛츠",
@@ -354,6 +386,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202509/30/EF8BA04BD3D745A9BEFDB1AD0D2ED0A3.png",
       },
       {
         id: "크런치-두부칩-현미",
@@ -363,6 +396,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202510/27/D3C09DDE60BE47D987E5611D43832FFD.png",
       },
       {
         id: "그래놀라-크랜베리-아몬드",
@@ -372,6 +406,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202509/30/09CE70824850480FB270360653866C3E.png",
       },
       {
         id: "마드렌",
@@ -381,6 +416,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202309/05/C0A4A289BE924BAFA5D6EEB9FEBE2719.png",
       },
       {
         id: "로투스샌드비스코프크림",
@@ -390,6 +426,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202512/18/1BC2363D48254EA1AA61CFD2D4374D28.jpg",
       },
       {
         id: "로투스샌드바닐라맛",
@@ -399,6 +436,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202512/18/C6B2E06B7B2B4639B49228C498424D84.jpg",
       },
       {
         id: "포지타노-레몬맛-캔디",
@@ -408,6 +446,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202308/08/6DAD4ECDE57E4DDDA2AF828B5FC2C63E.png",
       },
     ],
   },
@@ -424,6 +463,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/24/4EEE64E436C94EE0ABA5ED1677038797.jpg",
       },
       {
         id: "수플레-치즈조각",
@@ -433,6 +473,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202601/12/5ADFAC2C2393432988BAEB44B9C33E79.jpg",
       },
       {
         id: "오-마이-초코조각",
@@ -442,6 +483,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/03/4FDC682709424428B70B80BA6506A60D.jpg",
       },
       {
         id: "오-마이-화이트조각",
@@ -451,6 +493,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/03/F023835093C8486FA19D4C0EB8D5323A.jpg",
       },
       {
         id: "카사타-체리초코조각",
@@ -460,6 +503,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/03/FF1440F876284A8DA70836AD96B27312.jpg",
       },
       {
         id: "얼그레이-밀크티조각",
@@ -469,6 +513,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202601/12/F2EE034F463E459A8A92F30F1E837AD6.jpg",
       },
     ],
   },
@@ -485,6 +530,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/201900/23/PC48649327861569583673768QEHGZ2M.jpg",
       },
       {
         id: "드립커피백-에티오피아",
@@ -494,6 +540,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202412/16/ACEB047C8E044C428DEE2C038778976F.jpg",
       },
       {
         id: "볼로-스틱-커피",
@@ -503,6 +550,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202102/05/3221EB395A59492396DA97D96F6B576D.png",
       },
       {
         id: "드립커피백-브라질",
@@ -512,6 +560,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202412/16/ADDC9713C5074D19B282A782EFC04780.jpg",
       },
     ],
   },
@@ -528,6 +577,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/09/DF801408E2F644B1BA0A59E8F8E35E7D.jpg",
       },
       {
         id: "오마이-화이트음료-페어링",
@@ -537,6 +587,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/09/7A105F14713D4CA5AF3C733D1DF57CE3.jpg",
       },
       {
         id: "얼그레이-밀크티음료-페어링",
@@ -546,6 +597,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/09/46A9923DC5404411A1FB916E251D0B3F.jpg",
       },
       {
         id: "수플레치즈음료-페어링",
@@ -555,6 +607,7 @@ export const MENU_DATA: MenuCategory[] = [
         hasHot: false,
         hasIce: false,
         isFood: true,
+        imageUrl: "https://file.happyorder.co.kr/image/prod/IL/item/202602/09/4944CD46CFC04B97956BEFDAD472DA8D.jpg",
       },
     ],
   },

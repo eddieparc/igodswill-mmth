@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import type { MenuItem, CreateOrderRequest, OrderOption } from "@/types";
 import type { AddonOptions } from "@/lib/cafes/types";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import {
   Sheet,
   SheetContent,
@@ -72,6 +73,17 @@ export function OptionSheet({ item, myName, addonOptions, onClose, onAdd }: Opti
     <Sheet open onOpenChange={() => onClose()}>
       <SheetContent side="bottom" className="rounded-t-3xl px-6 py-8">
         <SheetHeader className="mb-4 text-left">
+          {item.imageUrl && (
+            <div className="relative mx-auto mb-4 h-32 w-32 overflow-hidden rounded-2xl bg-zinc-50">
+              <Image
+                src={item.imageUrl}
+                alt={item.name}
+                fill
+                sizes="128px"
+                className="object-cover"
+              />
+            </div>
+          )}
           <SheetTitle className="text-2xl font-bold text-zinc-900">{item.name}</SheetTitle>
         </SheetHeader>
 
