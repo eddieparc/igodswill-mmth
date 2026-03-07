@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useState, useEffect, useRef } from "react";
+import type { OrderItem } from "@/types";
 import { useSession } from "@/hooks/useSession";
 import { useOrders } from "@/hooks/useOrders";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,6 +12,14 @@ import { OrderTab } from "@/components/order/OrderTab";
 import { SettlementTab } from "@/components/settlement/SettlementTab";
 import { MyOrderBar } from "@/components/order/MyOrderBar";
 import { useToast } from "@/components/ui/toast";
+import {
+  getUserToken,
+  getMyName,
+  setMyName as storeMyName,
+  addRecentSession,
+  updateRecentSessionName,
+  getCreatorToken,
+} from "@/lib/storage";
 
 export default function SessionPage({
   params,
@@ -18,37 +27,92 @@ export default function SessionPage({
   params: Promise<{ sessionId: string }>;
 }) {
   const { sessionId } = use(params);
-  const { session, isLoading, isError, mutate, updateSession, deleteSession } =
+  const { session, isLoading, isError, mutate, updateSession } =
     useSession(sessionId);
   const { addOrder, deleteOrder } = useOrders(sessionId, () => mutate());
   const { toast } = useToast();
 
   const [myName, setMyName] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("menu");
+  const [isRestoringName, setIsRestoringName] = useState(true);
   const knownParticipantsRef = useRef<Set<string>>(new Set());
 
-  // localStorage에서 이름 복원 + 서버 참여자 등록 (반복 방문 시 upsert)
+  const userToken = getUserToken();
+  const isCreator = !!getCreatorToken(sessionId);
+
+  // 이름 복원: localStorage → userToken 기반 서버 조회
   useEffect(() => {
-    const stored = localStorage.getItem(`mmth-name-${sessionId}`);
-    if (stored) {
-      setMyName(stored);
-      fetch(`/api/sessions/${sessionId}/participants`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: stored }),
+    const restoreName = async () => {
+      // 1. localStorage에서 이름 복원 시도
+      const stored = getMyName(sessionId);
+      if (stored) {
+        setMyName(stored);
+        // 서버에 참여자 등록 (userToken 포함)
+        fetch(`/api/sessions/${sessionId}/participants`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: stored, userToken }),
+        });
+        setIsRestoringName(false);
+        return;
+      }
+
+      // 2. localStorage에 없으면 userToken으로 서버에서 복원 시도
+      if (userToken) {
+        try {
+          const res = await fetch(
+            `/api/sessions/${sessionId}/participants?userToken=${encodeURIComponent(userToken)}`
+          );
+          const data = await res.json();
+          if (data.name) {
+            storeMyName(sessionId, data.name);
+            setMyName(data.name);
+            setIsRestoringName(false);
+            return;
+          }
+        } catch {
+          // 서버 조회 실패 시 JoinModal로 폴백
+        }
+      }
+
+      setIsRestoringName(false);
+    };
+
+    restoreName();
+  }, [sessionId, userToken]);
+
+  // 세션 데이터 로드 후 최근 세션에 기록
+  useEffect(() => {
+    if (session && myName) {
+      addRecentSession({
+        id: sessionId,
+        title: session.title,
+        cafeId: session.cafeId,
+        myName,
+        isCreator,
       });
     }
-  }, [sessionId]);
+  }, [session?.id, myName]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleJoin = async (name: string) => {
-    localStorage.setItem(`mmth-name-${sessionId}`, name);
+    storeMyName(sessionId, name);
     setMyName(name);
-    // 서버에 참여자 등록
+    // 서버에 참여자 등록 (userToken 포함)
     await fetch(`/api/sessions/${sessionId}/participants`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, userToken }),
     });
+    // 최근 세션에 기록
+    if (session) {
+      addRecentSession({
+        id: sessionId,
+        title: session.title,
+        cafeId: session.cafeId,
+        myName: name,
+        isCreator,
+      });
+    }
     mutate();
   };
 
@@ -59,9 +123,22 @@ export default function SessionPage({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ oldName: myName, newName: newName.trim() }),
     });
-    localStorage.setItem(`mmth-name-${sessionId}`, newName.trim());
+    storeMyName(sessionId, newName.trim());
     setMyName(newName.trim());
+    updateRecentSessionName(sessionId, newName.trim());
     mutate();
+  };
+
+  const handleDelete = async () => {
+    const creatorToken = getCreatorToken(sessionId);
+    const url = creatorToken
+      ? `/api/sessions/${sessionId}?creatorToken=${encodeURIComponent(creatorToken)}`
+      : `/api/sessions/${sessionId}`;
+    const res = await fetch(url, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || "삭제 실패");
+    }
   };
 
   // 새 참여자 감지 → 토스트
@@ -84,7 +161,7 @@ export default function SessionPage({
     knownParticipantsRef.current = currentNames;
   }, [session?.participants, myName, toast]);
 
-  if (isLoading) {
+  if (isLoading || isRestoringName) {
     return (
       <div className="min-h-dvh bg-zinc-50">
         {/* Skeleton header */}
@@ -130,16 +207,33 @@ export default function SessionPage({
 
   const myOrders = session.orders.filter((o) => o.personName === myName);
 
+  const handleCopyOrder = async (order: OrderItem) => {
+    try {
+      await addOrder({
+        personName: myName,
+        menuItemId: order.menuItemId,
+        menuName: order.menuName,
+        temperature: order.temperature ?? undefined,
+        size: order.size ?? undefined,
+        options: order.options,
+        quantity: 1,
+        unitPrice: order.unitPrice,
+      });
+      toast(`${order.menuName} 추가 완료!`, "success");
+    } catch {
+      toast("주문 추가에 실패했습니다.", "error");
+    }
+  };
+
   return (
     <div className="flex min-h-dvh flex-col bg-zinc-50">
       <SessionHeader
         session={session}
         myName={myName}
-        sessionId={sessionId}
+        isCreator={isCreator}
         onToggleClose={() => updateSession({ isClosed: !session.isClosed })}
-        onDelete={deleteSession}
+        onDelete={handleDelete}
         onUpdateSession={updateSession}
-        onChangeName={handleChangeName}
       />
 
       <Tabs
@@ -168,7 +262,7 @@ export default function SessionPage({
         </TabsContent>
 
         <TabsContent value="orders" className="flex-1 px-4 pb-24">
-          <OrderTab session={session} orders={session.orders} participants={session.participants} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} />
+          <OrderTab session={session} orders={session.orders} participants={session.participants} myName={myName} cafeId={session.cafeId} onDelete={deleteOrder} onCopyOrder={handleCopyOrder} onChangeName={handleChangeName} isClosed={session.isClosed} />
         </TabsContent>
 
         <TabsContent value="settlement" className="flex-1 px-4 pb-24">
