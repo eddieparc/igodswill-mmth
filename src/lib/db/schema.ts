@@ -10,6 +10,7 @@ import {
 
 export const sessions = pgTable("sessions", {
   id: text("id").primaryKey(), // nanoid
+  cafeId: text("cafe_id").default("mammoth-hyoryeong").notNull(),
   title: text("title").notNull(),
   creatorName: text("creator_name").notNull(),
   subsidy: integer("subsidy").default(0).notNull(),

@@ -1,6 +1,7 @@
-import type { MenuCategory, MenuItem } from "@/types";
+import type { MenuCategory } from "@/types";
+import type { AddonOptions } from "../types";
 
-export const ADDON_OPTIONS = {
+export const ADDON_OPTIONS: AddonOptions = {
   whipping: { label: "휘핑 추가", price: 400 },
   shot: { label: "샷 추가", price: 500 },
   lowFatMilk: { label: "저지방 우유 변경", price: 400 },
@@ -11,7 +12,7 @@ export const ADDON_OPTIONS = {
   decafColdbrewShot: { label: "디카페인 콜드브루샷 추가", price: 400 },
   decafColdbrew: { label: "디카페인 콜드브루 변경", price: 500 },
   sparklingWaterSwap: { label: "탄산수 변경", price: 0 },
-} as const;
+};
 
 export const MENU_DATA: MenuCategory[] = [
   {

@@ -50,6 +50,7 @@ export interface OrderItem {
 
 export interface SessionData {
   id: string;
+  cafeId: string;
   title: string;
   creatorName: string;
   subsidy: number;
@@ -67,6 +68,7 @@ export interface SessionWithOrders extends SessionData {
 
 export interface CreateSessionRequest {
   title: string;
+  cafeId: string;
   creatorName: string;
 }
 
