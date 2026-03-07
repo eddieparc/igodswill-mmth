@@ -41,6 +41,7 @@ export default function SessionPage({
   const [isRestoringName, setIsRestoringName] = useState(true);
   const knownParticipantsRef = useRef<Set<string>>(new Set());
   const [editingOrder, setEditingOrder] = useState<OrderItem | null>(null);
+  const [mergedOrderIds, setMergedOrderIds] = useState<number[]>([]);
 
   const userToken = getUserToken();
   const isCreator = !!getCreatorToken(sessionId);
@@ -269,14 +270,20 @@ export default function SessionPage({
   };
 
   // 주문 수정: MenuItem을 찾아 OptionSheet 열기
-  const handleEditOrder = (order: OrderItem) => {
+  const handleEditOrder = (order: OrderItem, mergedOrderIds?: number[]) => {
     setEditingOrder(order);
+    setMergedOrderIds(mergedOrderIds ?? []);
   };
 
   const handleUpdateOrder = async (orderId: number, updates: Record<string, unknown>) => {
     try {
       await updateOrder(orderId, updates);
+      // 병합된 중복 주문 삭제 (대표 주문에 수량 통합)
+      for (const id of mergedOrderIds) {
+        await deleteOrder(id);
+      }
       setEditingOrder(null);
+      setMergedOrderIds([]);
       toast("주문이 변경되었습니다", "success");
     } catch {
       toast("주문 변경에 실패했습니다", "error");

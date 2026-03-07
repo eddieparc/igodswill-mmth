@@ -16,7 +16,7 @@ import {
   Trash2,
   Pencil,
   MessageCircleMore,
-  LogOut,
+  ChevronLeft,
 } from "lucide-react";
 
 interface SessionHeaderProps {
@@ -128,9 +128,9 @@ export function SessionHeader({
         <div className="flex items-center justify-between px-4 pt-3 pb-0.5">
           <button
             onClick={() => router.push("/")}
-            className="flex items-center gap-1.5 rounded-lg -ml-1 px-1 py-0.5 transition-colors hover:bg-zinc-50 active:bg-zinc-100"
+            className="flex items-center gap-0.5 rounded-lg -ml-2 px-1 py-0.5 transition-colors hover:bg-zinc-50 active:bg-zinc-100"
           >
-            <span className="text-base leading-none">{cafe?.emoji ?? "☕"}</span>
+            <ChevronLeft className="size-5 text-zinc-400" />
             <span className="text-[13px] font-bold tracking-tight text-zinc-400">
               {cafe?.displayName ?? "카페"}에서 함께 주문
             </span>
@@ -241,10 +241,6 @@ export function SessionHeader({
           showCloseButton={false}
           className="rounded-t-3xl px-0 pb-8"
         >
-          {/* Handle bar */}
-          <div className="flex justify-center pb-2 pt-3">
-            <div className="h-1 w-10 rounded-full bg-zinc-200" />
-          </div>
 
           <nav className="flex flex-col">
             <ActionMenuItem

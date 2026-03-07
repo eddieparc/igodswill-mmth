@@ -17,7 +17,7 @@ interface OrderTabProps {
   cafeId: string;
   onDelete: (orderId: number) => void;
   onCopyOrder: (order: OrderItem) => void;
-  onEditOrder: (order: OrderItem) => void;
+  onEditOrder: (order: OrderItem, mergedOrderIds?: number[]) => void;
   onChangeName: (newName: string) => Promise<void>;
   onTogglePass: (isPass: boolean) => void;
   isClosed: boolean;

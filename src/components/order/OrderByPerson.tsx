@@ -56,7 +56,7 @@ interface OrderByPersonProps {
   myName: string;
   onDelete: (orderId: number) => void;
   onCopyOrder: (order: OrderItem) => void;
-  onEditOrder: (order: OrderItem) => void;
+  onEditOrder: (order: OrderItem, mergedOrderIds?: number[]) => void;
   onChangeName: (newName: string) => Promise<void>;
   onTogglePass: (isPass: boolean) => void;
   isClosed: boolean;
@@ -164,8 +164,15 @@ export function OrderByPerson({ orders, participants, myName, onDelete, onCopyOr
                                   variant="ghost"
                                   size="sm"
                                   className="h-6 px-2 text-xs text-zinc-500"
-                                  onClick={() => onEditOrder(order)}
-                                >
+                                  onClick={() => {
+                                    const otherIds = group.allOrders
+                                      .filter((o) => o.id !== order.id)
+                                      .map((o) => o.id);
+                                    onEditOrder(
+                                      { ...order, quantity: group.totalQuantity },
+                                      otherIds.length > 0 ? otherIds : undefined
+                                    );
+                                  }}
                                   수정
                                 </Button>
                               )}

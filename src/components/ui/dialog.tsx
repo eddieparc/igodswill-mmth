@@ -6,10 +6,16 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
-import { ScrollLockEffect } from "@/lib/scroll-lock"
+import { lockBodyScroll, unlockBodyScroll } from "@/lib/scroll-lock"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({ open, ...props }: DialogPrimitive.Root.Props) {
+  React.useEffect(() => {
+    if (open) {
+      lockBodyScroll()
+      return () => unlockBodyScroll()
+    }
+  }, [open])
+  return <DialogPrimitive.Root data-slot="dialog" open={open} {...props} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
@@ -50,7 +56,7 @@ function DialogContent({
 }) {
   return (
     <DialogPortal>
-      <ScrollLockEffect />
+
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"

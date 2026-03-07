@@ -6,10 +6,16 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
-import { ScrollLockEffect } from "@/lib/scroll-lock"
+import { lockBodyScroll, unlockBodyScroll } from "@/lib/scroll-lock"
 
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function Sheet({ open, ...props }: SheetPrimitive.Root.Props) {
+  React.useEffect(() => {
+    if (open) {
+      lockBodyScroll()
+      return () => unlockBodyScroll()
+    }
+  }, [open])
+  return <SheetPrimitive.Root data-slot="sheet" open={open} {...props} />
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
@@ -49,7 +55,7 @@ function SheetContent({
 }) {
   return (
     <SheetPortal>
-      <ScrollLockEffect />
+
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
