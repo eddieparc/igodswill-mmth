@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useEffect, useRef } from "react";
+import { use, useState, useEffect, useRef, useMemo } from "react";
 import type { OrderItem } from "@/types";
 import { useSession } from "@/hooks/useSession";
 import { useOrders } from "@/hooks/useOrders";
@@ -12,6 +12,8 @@ import { OptionSheet } from "@/components/menu/OptionSheet";
 import { getCafe } from "@/lib/cafes/registry";
 import { OrderTab } from "@/components/order/OrderTab";
 import { SettlementTab } from "@/components/settlement/SettlementTab";
+import { CopyButton } from "@/components/settlement/CopyButton";
+import { calculateSettlement } from "@/lib/settlement";
 import { MyOrderBar } from "@/components/order/MyOrderBar";
 import { useToast } from "@/components/ui/toast";
 import {
@@ -223,6 +225,11 @@ export default function SessionPage({
     knownParticipantsRef.current = currentNames;
   }, [session?.participants, myName, toast]);
 
+  const settlement = useMemo(
+    () => session ? calculateSettlement(session, session.orders) : null,
+    [session?.subsidy, session?.splitMode, session?.subsidyMode, session?.orders]
+  );
+
   if (isLoading || isRestoringName) {
     return (
       <div className="min-h-dvh bg-zinc-50">
@@ -365,6 +372,18 @@ export default function SessionPage({
           orders={myOrders}
           onViewOrders={() => setActiveTab("orders")}
         />
+      )}
+
+      {(activeTab === "orders" || activeTab === "settlement") && settlement && session.orders.length > 0 && (
+        <div className="sticky bottom-0 z-30 border-t border-zinc-100 bg-white/80 px-4 pb-[env(safe-area-inset-bottom,8px)] pt-3 backdrop-blur-xl">
+          <CopyButton
+            session={session}
+            settlement={settlement}
+            cafeName={getCafe(session.cafeId)?.displayName ?? "주문서"}
+            variant={activeTab === "orders" ? "order" : "settlement"}
+            orders={session.orders}
+          />
+        </div>
       )}
 
       {/* 주문 수정 OptionSheet */}

@@ -1,13 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
 import type { SessionData, OrderItem, ParticipantData } from "@/types";
 import { OrderSummary } from "./OrderSummary";
 import { OrderByPerson } from "./OrderByPerson";
 import { Separator } from "@/components/ui/separator";
-import { CopyButton } from "@/components/settlement/CopyButton";
-import { calculateSettlement } from "@/lib/settlement";
-import { getCafe } from "@/lib/cafes/registry";
 
 interface OrderTabProps {
   session: SessionData;
@@ -25,12 +21,7 @@ interface OrderTabProps {
   isClosed: boolean;
 }
 
-export function OrderTab({ session, orders, participants, myName, cafeId, onDelete, onCopyOrder, onEditOrder, onChangeName, onTogglePass, onKick, isCreator, isClosed }: OrderTabProps) {
-  const settlement = useMemo(
-    () => calculateSettlement(session, orders),
-    [session.subsidy, session.splitMode, session.subsidyMode, orders]
-  );
-
+export function OrderTab({ orders, participants, myName, onDelete, onCopyOrder, onEditOrder, onChangeName, onTogglePass, onKick, isCreator, isClosed }: OrderTabProps) {
   const participantsWithoutOrders = participants.filter(
     (p) => !orders.some((o) => o.personName === p.name)
   );
@@ -52,13 +43,6 @@ export function OrderTab({ session, orders, participants, myName, cafeId, onDele
       <OrderSummary orders={orders} />
       <Separator />
       <OrderByPerson orders={orders} participants={participantsWithoutOrders} myName={myName} onDelete={onDelete} onCopyOrder={onCopyOrder} onEditOrder={onEditOrder} onChangeName={onChangeName} onTogglePass={onTogglePass} onKick={onKick} isCreator={isCreator} isClosed={isClosed} />
-      <Separator />
-      <CopyButton
-        session={session}
-        orders={orders}
-        settlement={settlement}
-        cafeName={getCafe(cafeId)?.displayName ?? "주문서"}
-      />
     </div>
   );
 }

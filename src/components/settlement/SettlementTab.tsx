@@ -5,7 +5,6 @@ import type { SessionData, OrderItem, UpdateSessionRequest } from "@/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CopyButton } from "./CopyButton";
 import { getCafe } from "@/lib/cafes/registry";
 import { calculateSettlement } from "@/lib/settlement";
 
@@ -203,10 +202,6 @@ export function SettlementTab({ session, orders, onUpdateSession, cafeId }: Sett
         </div>
       )}
 
-      <Separator />
-
-      {/* 복사 버튼 */}
-      <CopyButton session={session} settlement={settlement} cafeName={getCafe(cafeId)?.displayName ?? "주문서"} />
     </div>
   );
 }

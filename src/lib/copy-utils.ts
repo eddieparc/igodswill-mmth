@@ -147,8 +147,18 @@ export function formatSettlementRequest(
   } else {
     const modeLabel = session.splitMode === "individual" ? "각자 계산" : "주문 비례";
     lines.push(`👤 개인별 정산 (${modeLabel})`);
+  }
+
+  if (settlement.persons.length > 0) {
+    lines.push("");
     for (const person of settlement.persons) {
-      lines.push(`• ${person.name} → ${person.selfPay.toLocaleString()}원`);
+      const itemNames = person.items
+        .map((o) => {
+          const label = formatOrderLabel(o);
+          return o.quantity > 1 ? `${label} ×${o.quantity}` : label;
+        })
+        .join(", ");
+      lines.push(`• ${person.name}: ${itemNames} (${person.totalAmount.toLocaleString()}원) → 자부담 ${person.selfPay.toLocaleString()}원`);
     }
   }
 
