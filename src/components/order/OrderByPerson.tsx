@@ -51,6 +51,7 @@ export function OrderByPerson({ orders, myName, onDelete }: OrderByPersonProps) 
                   ]
                     .filter(Boolean)
                     .join(" ");
+                  const optionLabels = (order.options ?? []).map((o) => o.label).join(", ");
 
                   return (
                     <div
@@ -59,6 +60,9 @@ export function OrderByPerson({ orders, myName, onDelete }: OrderByPersonProps) 
                     >
                       <span className="text-muted-foreground">
                         • {label}
+                        {optionLabels && (
+                          <span className="text-xs"> ({optionLabels})</span>
+                        )}
                         {order.quantity > 1 && ` ×${order.quantity}`}
                       </span>
                       <div className="flex items-center gap-2">

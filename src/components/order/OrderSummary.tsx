@@ -1,6 +1,6 @@
 "use client";
 
-import type { OrderItem } from "@/types";
+import type { OrderItem, OrderOption } from "@/types";
 
 interface OrderSummaryProps {
   orders: OrderItem[];
@@ -14,6 +14,8 @@ export function OrderSummary({ orders }: OrderSummaryProps) {
     const parts = [order.menuName];
     if (order.temperature) parts.push(order.temperature);
     if (order.size) parts.push(order.size);
+    const optionLabels = (order.options as OrderOption[] ?? []).map((o) => o.label).sort().join(", ");
+    if (optionLabels) parts.push(`(${optionLabels})`);
     const key = parts.join(" ");
 
     const existing = grouped.get(key);
