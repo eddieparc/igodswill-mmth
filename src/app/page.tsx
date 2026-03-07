@@ -83,11 +83,15 @@ export default function Home() {
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>이 서비스는 왜 만들었나요?</DialogTitle>
+                  <DialogTitle>어쩌다 이런 서비스를 만들었냐면요..</DialogTitle>
                   <DialogDescription>
-                    음료 14잔을 취합하다가 실수로 아주 추운 날 핫 음료를 아이스로 바꿔서 취합해버린 사건이 있었습니다.
+                    음료 14잔을 취합하다가 실수로 추운 날 친구의 핫 음료 한 잔을 아이스로 바꿔서 취합해버린 충격실화 사건 발생..
                     <br /><br />
-                    그 뒤로 다시는 이런 실수가 없도록 만든 서비스입니다. ☕
+                    미안한 일이 더 이상 있으면 안되니까 서비스를 만들어버렸습니다
+                    <br /><br />
+                    늘 서울고 밖 카페를 찾아 헤메는 모두를 응원합니다.
+                    <br />
+                    보이지 않는 성전을 지어요 💜
                   </DialogDescription>
                 </DialogHeader>
               </DialogContent>
