@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { sessions, orders } from "@/lib/db/schema";
+import { sessions, orders, participants } from "@/lib/db/schema";
 
 export async function GET(
   _request: Request,
@@ -17,12 +17,18 @@ export async function GET(
     return NextResponse.json({ error: "세션을 찾을 수 없습니다" }, { status: 404 });
   }
 
-  const sessionOrders = await db.query.orders.findMany({
-    where: eq(orders.sessionId, id),
-    orderBy: (orders, { asc }) => [asc(orders.createdAt)],
-  });
+  const [sessionOrders, sessionParticipants] = await Promise.all([
+    db.query.orders.findMany({
+      where: eq(orders.sessionId, id),
+      orderBy: (orders, { asc }) => [asc(orders.createdAt)],
+    }),
+    db.query.participants.findMany({
+      where: eq(participants.sessionId, id),
+      orderBy: (participants, { asc }) => [asc(participants.joinedAt)],
+    }),
+  ]);
 
-  return NextResponse.json({ ...session, orders: sessionOrders });
+  return NextResponse.json({ ...session, orders: sessionOrders, participants: sessionParticipants });
 }
 
 export async function PATCH(
@@ -33,9 +39,12 @@ export async function PATCH(
   const body = await request.json();
 
   const updateData: Record<string, unknown> = {};
+  if (typeof body.title === "string" && body.title.trim()) {
+    updateData.title = body.title.trim();
+  }
   if (typeof body.isClosed === "boolean") updateData.isClosed = body.isClosed;
   if (typeof body.subsidy === "number") updateData.subsidy = body.subsidy;
-  if (body.splitMode === "equal" || body.splitMode === "proportional") {
+  if (body.splitMode === "equal" || body.splitMode === "proportional" || body.splitMode === "individual") {
     updateData.splitMode = body.splitMode;
   }
   if (body.subsidyMode === "total" || body.subsidyMode === "perPerson") {
