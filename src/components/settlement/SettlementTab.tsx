@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
-import type { SessionData, OrderItem, UpdateSessionRequest, SettlementSummary } from "@/types";
+import { useState, useEffect, useMemo } from "react";
+import type { SessionData, OrderItem, UpdateSessionRequest } from "@/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CopyButton } from "./CopyButton";
 import { getCafe } from "@/lib/cafes/registry";
+import { calculateSettlement } from "@/lib/settlement";
 
 interface SettlementTabProps {
   session: SessionData;
@@ -30,53 +31,10 @@ export function SettlementTab({ session, orders, onUpdateSession, cafeId }: Sett
   const subsidyMode = session.subsidyMode ?? "total";
   const participantCount = new Set(orders.map((o) => o.personName)).size;
 
-  const settlement = useMemo((): SettlementSummary => {
-    const totalAmount = orders.reduce(
-      (sum, o) => sum + o.unitPrice * o.quantity,
-      0
-    );
-
-    // 인당 모드: 지원금 = 입력값 × 참여인원
-    const totalSubsidy =
-      subsidyMode === "perPerson"
-        ? session.subsidy * participantCount
-        : session.subsidy;
-    const selfPayTotal = Math.max(0, totalAmount - totalSubsidy);
-
-    // 사람별 그룹
-    const personMap = new Map<string, OrderItem[]>();
-    for (const order of orders) {
-      const list = personMap.get(order.personName) || [];
-      list.push(order);
-      personMap.set(order.personName, list);
-    }
-
-    const perPersonSelfPay =
-      participantCount > 0 ? Math.ceil(selfPayTotal / participantCount) : 0;
-
-    const persons = Array.from(personMap.entries()).map(([name, items]) => {
-      const personTotal = items.reduce(
-        (sum, o) => sum + o.unitPrice * o.quantity,
-        0
-      );
-      let selfPay: number;
-      if (session.splitMode === "proportional" && totalAmount > 0) {
-        selfPay = Math.ceil((personTotal / totalAmount) * selfPayTotal);
-      } else {
-        selfPay = perPersonSelfPay;
-      }
-      return { name, totalAmount: personTotal, selfPay, items };
-    });
-
-    return {
-      totalAmount,
-      subsidy: totalSubsidy,
-      selfPayTotal,
-      perPersonSelfPay,
-      participantCount,
-      persons,
-    };
-  }, [orders, session.subsidy, session.splitMode, subsidyMode, participantCount]);
+  const settlement = useMemo(
+    () => calculateSettlement(session, orders),
+    [session.subsidy, session.splitMode, session.subsidyMode, orders]
+  );
 
   const handleSubsidyBlur = () => {
     setIsFocused(false);
@@ -186,6 +144,18 @@ export function SettlementTab({ session, orders, onUpdateSession, cafeId }: Sett
           >
             주문 비례
           </Button>
+          <Button
+            variant={session.splitMode === "individual" ? "default" : "outline"}
+            size="sm"
+            className={
+              session.splitMode === "individual"
+                ? "h-9 rounded-full px-4 text-sm font-bold bg-zinc-900 text-white"
+                : "h-9 rounded-full px-4 text-sm font-semibold bg-white text-zinc-500 ring-1 ring-zinc-200"
+            }
+            onClick={() => onUpdateSession({ splitMode: "individual" })}
+          >
+            각자 계산
+          </Button>
         </div>
       </div>
 
@@ -202,6 +172,11 @@ export function SettlementTab({ session, orders, onUpdateSession, cafeId }: Sett
             <span>1인당</span>
             <span>{settlement.perPersonSelfPay.toLocaleString()}원</span>
           </div>
+        )}
+        {session.splitMode === "individual" && (
+          <p className="mt-3 text-center text-sm font-medium text-white/70">
+            인당 지원금 초과분만 본인 부담 · 잔액 소멸
+          </p>
         )}
       </div>
 

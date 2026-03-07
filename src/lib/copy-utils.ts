@@ -60,10 +60,15 @@ export function formatFullOrder(
     } else {
       lines.push(`교회 지원금: ${settlement.subsidy.toLocaleString()}원`);
     }
-    lines.push(
-      `자부담 총액: ${settlement.selfPayTotal.toLocaleString()}원`,
-      `1인당 자부담: ${settlement.perPersonSelfPay.toLocaleString()}원`
-    );
+    lines.push(`자부담 총액: ${settlement.selfPayTotal.toLocaleString()}원`);
+    if (session.splitMode === "individual") {
+      lines.push(`정산 방식: 각자 계산 (초과분 본인 부담)`);
+      for (const person of settlement.persons) {
+        lines.push(`  • ${person.name}: ${person.selfPay.toLocaleString()}원`);
+      }
+    } else {
+      lines.push(`1인당 자부담: ${settlement.perPersonSelfPay.toLocaleString()}원`);
+    }
   }
 
   return lines.join("\n");

@@ -56,13 +56,21 @@ export interface SessionData {
   creatorName: string;
   subsidy: number;
   subsidyMode: "total" | "perPerson";
-  splitMode: "equal" | "proportional";
+  splitMode: "equal" | "proportional" | "individual";
   isClosed: boolean;
   createdAt: string;
 }
 
+export interface ParticipantData {
+  id: number;
+  sessionId: string;
+  name: string;
+  joinedAt: string;
+}
+
 export interface SessionWithOrders extends SessionData {
   orders: OrderItem[];
+  participants: ParticipantData[];
 }
 
 // ===== API Types =====
@@ -85,12 +93,12 @@ export interface CreateOrderRequest {
 }
 
 export interface UpdateSessionRequest {
+  title?: string;
   isClosed?: boolean;
   subsidy?: number;
-  splitMode?: "equal" | "proportional";
+  splitMode?: "equal" | "proportional" | "individual";
   subsidyMode?: "total" | "perPerson";
 }
-
 // ===== Settlement Types =====
 
 export interface PersonSettlement {
