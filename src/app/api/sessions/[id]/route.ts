@@ -30,7 +30,7 @@ export async function GET(
 
   // creatorToken은 클라이언트에 노출하지 않음 (GET 응답에서 제외)
   const { creatorToken: _, ...sessionData } = session;
-  return NextResponse.json({ ...sessionData, orders: sessionOrders, participants: sessionParticipants });
+  return NextResponse.json({ ...sessionData, orders: sessionOrders, participants: sessionParticipants.map(({ userToken: _token, ...p }) => p) });
 }
 
 export async function PATCH(
@@ -63,7 +63,8 @@ export async function PATCH(
     return NextResponse.json({ error: "세션을 찾을 수 없습니다" }, { status: 404 });
   }
 
-  return NextResponse.json(updated);
+  const { creatorToken: _creator, ...sessionData } = updated;
+  return NextResponse.json(sessionData);
 }
 
 export async function DELETE(
