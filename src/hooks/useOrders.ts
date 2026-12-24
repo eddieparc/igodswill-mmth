@@ -43,14 +43,14 @@ export function useOrders(
 
       await mutate(
         async () => {
-          const res = await fetch(`/api/orders/${orderId}`, { method: "DELETE" });
+          const res = await fetch(`/api/orders/${orderId}?sessionId=${encodeURIComponent(sessionId)}`, { method: "DELETE" });
           if (!res.ok) throw new Error("주문 삭제 실패");
           return optimisticData ?? session!;
         },
         { optimisticData, rollbackOnError: true }
       );
     },
-    [session, mutate]
+    [sessionId, session, mutate]
   );
 
   const updateOrder = useCallback(
@@ -67,7 +67,7 @@ export function useOrders(
 
       const result = await mutate(
         async () => {
-          const res = await fetch(`/api/orders/${orderId}`, {
+          const res = await fetch(`/api/orders/${orderId}?sessionId=${encodeURIComponent(sessionId)}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(updates),
@@ -82,7 +82,7 @@ export function useOrders(
       );
       return result;
     },
-    [session, mutate]
+    [sessionId, session, mutate]
   );
 
   return { addOrder, deleteOrder, updateOrder };

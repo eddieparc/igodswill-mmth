@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { orders } from "@/lib/db/schema";
 
@@ -8,6 +8,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  // 주문 번호는 순서대로라 추측할 수 있다. 모임 링크를 아는 사람만 고칠 수 있게 한다.
+  const sessionId = new URL(request.url).searchParams.get("sessionId");
+  if (!sessionId) return NextResponse.json({ error: "sessionId는 필수입니다" }, { status: 400 });
   const body = await request.json();
 
   const updateData: Record<string, unknown> = {};
@@ -20,7 +23,7 @@ export async function PATCH(
   const [updated] = await db
     .update(orders)
     .set(updateData)
-    .where(eq(orders.id, Number(id)))
+    .where(and(eq(orders.id, Number(id)), eq(orders.sessionId, sessionId)))
     .returning();
 
   if (!updated) {
@@ -31,14 +34,17 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  // 주문 번호는 순서대로라 추측할 수 있다. 모임 링크를 아는 사람만 고칠 수 있게 한다.
+  const sessionId = new URL(request.url).searchParams.get("sessionId");
+  if (!sessionId) return NextResponse.json({ error: "sessionId는 필수입니다" }, { status: 400 });
 
   const [deleted] = await db
     .delete(orders)
-    .where(eq(orders.id, Number(id)))
+    .where(and(eq(orders.id, Number(id)), eq(orders.sessionId, sessionId)))
     .returning();
 
   if (!deleted) {
